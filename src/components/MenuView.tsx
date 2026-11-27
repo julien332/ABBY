@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FullMenu, getMenuData, MENU_UPDATED_EVENT } from '../data/menuData';
+import { useSiteContent } from '../data/siteContent';
 
 // @ts-ignore
 import svgRibambelle from '../assets/14.svg';
@@ -23,6 +24,7 @@ export const MenuView: React.FC<MenuViewProps> = () => {
   const [activeTab, setActiveTab] = useState<TabType>('soir');
   const [characterBounce, setCharacterBounce] = useState(false);
   const [menuData, setMenuData] = useState<FullMenu>(() => getMenuData());
+  const { menuChrome } = useSiteContent();
 
   // Écoute de l'événement personnalisé pour synchroniser la carte en direct avec l'admin
   useEffect(() => {
@@ -126,7 +128,7 @@ export const MenuView: React.FC<MenuViewProps> = () => {
                     : 'border border-[#FA6755]/50 text-[#FA6755] hover:border-[#FA6755] hover:bg-[#FA6755]/10'
                 }`}
               >
-                {tab}
+                {menuChrome.tabLabels[tab] || tab}
               </button>
             );
           })}
@@ -189,7 +191,7 @@ export const MenuView: React.FC<MenuViewProps> = () => {
           />
         </div>
         <p className="mt-3 font-sans text-[10px] tracking-[0.3em] uppercase text-white/40">
-          36 RUE CONDORCET, 75009 PARIS · IN PASTA WE TRUST
+          {menuChrome.footerText}
         </p>
       </footer>
 

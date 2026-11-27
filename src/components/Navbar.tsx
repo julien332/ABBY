@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, X, Instagram } from 'lucide-react';
 import svgChar1 from '../assets/1.svg';
+import { useSiteContent } from '../data/siteContent';
 
 interface NavbarProps {
   currentPath: string;
@@ -11,6 +12,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenContact }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDancing, setIsDancing] = useState(false);
+  const { links, navbar } = useSiteContent();
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, path: string) => {
     e.preventDefault();
@@ -18,8 +20,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
     setMobileMenuOpen(false);
   };
 
-  const ZENCHEF_URL = 'https://module.zenchef.com/fr/restaurant/abby-paris';
-  const INSTAGRAM_URL = 'https://www.instagram.com/abbypastaparis/';
+  const ZENCHEF_URL = links.reservationUrl;
+  const INSTAGRAM_URL = links.instagramUrl;
 
   return (
     <>
@@ -65,7 +67,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
                 currentPath === '/a-propos' ? 'opacity-100 underline underline-offset-4' : 'opacity-90'
               }`}
             >
-              ABOUT
+              {navbar.aboutLabel}
             </a>
 
             <a
@@ -75,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
                 currentPath === '/menu' ? 'opacity-100 underline underline-offset-4' : 'opacity-90'
               }`}
             >
-              MENU
+              {navbar.menuLabel}
             </a>
 
             <a
@@ -85,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               className="opacity-90 hover:opacity-70 transition-opacity whitespace-nowrap"
               title="Réserver une table sur Zenchef"
             >
-              BOOK A TABLE
+              {navbar.bookLabel}
             </a>
 
           </nav>
@@ -119,7 +121,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               onClick={onOpenContact}
               className="opacity-90 hover:opacity-70 transition-opacity cursor-pointer uppercase"
             >
-              CONTACT
+              {navbar.contactLabel}
             </button>
 
             <a
@@ -127,7 +129,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               target="_blank"
               rel="noopener noreferrer"
               className="opacity-90 hover:opacity-70 transition-opacity flex items-center"
-              aria-label="Instagram @abbypastaparis"
+              aria-label={`Instagram ${navbar.mobileInstagramHandle}`}
             >
               <Instagram className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
             </a>
@@ -141,7 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               rel="noopener noreferrer"
               className="text-[10px] tracking-wider uppercase border border-white/50 px-3 py-1 rounded bg-black/30 backdrop-blur-sm"
             >
-              RÉSERVER
+              {navbar.mobileBookLabel}
             </a>
             <button
               type="button"
@@ -181,7 +183,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               onClick={(e) => handleLinkClick(e, '/a-propos')}
               className={`py-1 ${currentPath === '/a-propos' ? 'text-white' : 'text-white/70 hover:text-white'}`}
             >
-              ABOUT
+              {navbar.aboutLabel}
             </a>
 
             <a
@@ -189,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               onClick={(e) => handleLinkClick(e, '/menu')}
               className={`py-1 ${currentPath === '/menu' ? 'text-white' : 'text-white/70 hover:text-white'}`}
             >
-              MENU
+              {navbar.menuLabel}
             </a>
 
             <a
@@ -198,7 +200,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               rel="noopener noreferrer"
               className="py-1 text-white/70 hover:text-white"
             >
-              BOOK A TABLE
+              {navbar.bookLabel}
             </a>
 
             <button
@@ -209,7 +211,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               }}
               className="py-1 text-left text-white/70 hover:text-white uppercase cursor-pointer"
             >
-              CONTACT
+              {navbar.contactLabel}
             </button>
           </nav>
 
@@ -222,11 +224,11 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
                 className="flex items-center gap-2 text-white hover:text-white/80"
               >
                 <Instagram className="w-4 h-4" />
-                <span>@abbypastaparis</span>
+                <span>{navbar.mobileInstagramHandle}</span>
               </a>
             </div>
             <p className="text-[11px] tracking-[0.2em] uppercase text-white/50">
-              36 RUE CONDORCET, 75009 PARIS
+              {navbar.mobileAddress}
             </p>
           </div>
         </div>

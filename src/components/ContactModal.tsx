@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Send } from 'lucide-react';
+import { useSiteContent } from '../data/siteContent';
 
 interface ContactModalProps {
   isOpen?: boolean;
@@ -7,6 +8,7 @@ interface ContactModalProps {
 }
 
 export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onClose }) => {
+  const { contactModal } = useSiteContent();
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({
     name: '',
@@ -101,10 +103,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
             </svg>
           </div>
           <h2 className="font-sans font-bold text-lg sm:text-xl tracking-[0.16em] uppercase text-[#FA6755]">
-            CONFESSIONS &amp; REQUÊTES
+            {contactModal.title}
           </h2>
           <p className="mt-3 font-serif text-[#D9D9D9]/80 text-sm sm:text-base">
-            Une question, une privatisation, une déclaration d'amour à notre carbonara ? Laissez-nous un message.
+            {contactModal.subtitle}
           </p>
         </div>
 
@@ -118,24 +120,30 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
                 </svg>
               </div>
               <h3 className="font-sans font-bold text-lg tracking-[0.1em] uppercase text-white mb-2">
-                MESSAGE ENVOYÉ
+                {contactModal.successTitle}
               </h3>
               <p className="font-serif text-[#D9D9D9]/80 mb-6">
-                Vos prières ont bien été transmises au temple.<br />Nous vous répondrons très vite.
+                {contactModal.successLine1}
+                {contactModal.successLine2 && (
+                  <>
+                    <br />
+                    {contactModal.successLine2}
+                  </>
+                )}
               </p>
               <button
                 type="button"
                 onClick={handleClose}
                 className="px-6 py-2.5 rounded-lg border border-white/20 text-white font-sans text-xs tracking-[0.15em] uppercase hover:bg-white/10 transition-colors cursor-pointer"
               >
-                Retour au sanctuaire
+                {contactModal.successCloseButtonLabel}
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label htmlFor="name" className="block font-sans text-xs tracking-[0.15em] uppercase text-white/60 mb-1.5">
-                  Nom / Prénom
+                  {contactModal.nameLabel}
                 </label>
                 <input
                   type="text"
@@ -145,13 +153,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
                   value={formData.name}
                   onChange={handleChange}
                   className="w-full bg-[#1e1e1e]/50 border border-white/10 rounded-lg px-4 py-2.5 text-white font-serif text-base focus:outline-none focus:border-[#FA6755] focus:ring-1 focus:ring-[#FA6755] transition-all placeholder:text-white/20"
-                  placeholder="Luigi Rossi"
+                  placeholder={contactModal.namePlaceholder}
                 />
               </div>
 
               <div>
                 <label htmlFor="email" className="block font-sans text-xs tracking-[0.15em] uppercase text-white/60 mb-1.5">
-                  Adresse e-mail
+                  {contactModal.emailLabel}
                 </label>
                 <input
                   type="email"
@@ -161,13 +169,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
                   value={formData.email}
                   onChange={handleChange}
                   className="w-full bg-[#1e1e1e]/50 border border-white/10 rounded-lg px-4 py-2.5 text-white font-serif text-base focus:outline-none focus:border-[#FA6755] focus:ring-1 focus:ring-[#FA6755] transition-all placeholder:text-white/20"
-                  placeholder="luigi@exemple.com"
+                  placeholder={contactModal.emailPlaceholder}
                 />
               </div>
 
               <div>
                 <label htmlFor="phone" className="block font-sans text-xs tracking-[0.15em] uppercase text-white/60 mb-1.5">
-                  Numéro de téléphone
+                  {contactModal.phoneLabel}
                 </label>
                 <input
                   type="tel"
@@ -176,13 +184,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
                   value={formData.phone}
                   onChange={handleChange}
                   className="w-full bg-[#1e1e1e]/50 border border-white/10 rounded-lg px-4 py-2.5 text-white font-serif text-base focus:outline-none focus:border-[#FA6755] focus:ring-1 focus:ring-[#FA6755] transition-all placeholder:text-white/20"
-                  placeholder="06 12 34 56 78"
+                  placeholder={contactModal.phonePlaceholder}
                 />
               </div>
 
               <div>
                 <label htmlFor="message" className="block font-sans text-xs tracking-[0.15em] uppercase text-white/60 mb-1.5">
-                  Votre message
+                  {contactModal.messageLabel}
                 </label>
                 <textarea
                   id="message"
@@ -192,13 +200,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
                   value={formData.message}
                   onChange={handleChange}
                   className="w-full bg-[#1e1e1e]/50 border border-white/10 rounded-lg px-4 py-2.5 text-white font-serif text-base focus:outline-none focus:border-[#FA6755] focus:ring-1 focus:ring-[#FA6755] transition-all resize-none placeholder:text-white/20"
-                  placeholder="Écrivez votre message ici..."
+                  placeholder={contactModal.messagePlaceholder}
                 />
               </div>
 
               {status === 'error' && (
                 <p className="text-[#FA6755] text-xs font-sans tracking-wide text-center">
-                  Une erreur est survenue. Veuillez réessayer.
+                  {contactModal.errorMessage}
                 </p>
               )}
 
@@ -213,11 +221,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
                     </svg>
-                    Envoi en cours...
+                    {contactModal.submittingLabel}
                   </span>
                 ) : (
                   <>
-                    Envoyer le message
+                    {contactModal.submitButtonLabel}
                     <Send className="w-4 h-4" />
                   </>
                 )}

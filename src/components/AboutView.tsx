@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSiteContent } from '../data/siteContent';
 
 // @ts-ignore
 import svgRibambelle from '../assets/14.svg';
@@ -18,6 +19,7 @@ interface AboutViewProps {
 }
 
 export const AboutView: React.FC<AboutViewProps> = () => {
+  const { about } = useSiteContent();
   const [hasEntered, setHasEntered] = useState(false);
   const orbitRef = useRef<HTMLDivElement>(null);
   const rafId = useRef<number | null>(null);
@@ -168,46 +170,20 @@ export const AboutView: React.FC<AboutViewProps> = () => {
 
       {/* ================= 3. CONTENU ÉDITORIAL ================= */}
       <div className="max-w-3xl w-full mx-auto space-y-9 text-left z-10 py-6">
-        
-        <section>
-          <h2 className="font-sans font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase text-[#FA6755] mb-2.5">
-            LE TEMPLE DES PÂTES FRAÎCHES
-          </h2>
-          <p className="font-serif text-[#D9D9D9]/90 text-sm sm:text-base md:text-[17px] leading-[1.75]">
-            Fondé par Geoffroy et Jacques, ABBY est né d’un rituel immuable : et si on poussait l’amour de la pâte fraîche jusqu’à la dévotion ? Loin du cérémonial guindé, nous célébrons une cuisine vibrante, solaire et décomplexée, où chaque assiette est pensée comme un petit acte de foi gustative.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-sans font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase text-[#FA6755] mb-2.5">
-            L'ARTISANAT DU GESTE
-          </h2>
-          <p className="font-serif text-[#D9D9D9]/90 text-sm sm:text-base md:text-[17px] leading-[1.75]">
-            Nos pâtes sont façonnées à la main chaque matin sous vos yeux dans notre cuisine ouverte. Semoule de blé dur sélectionnée, tréfilage au bronze pour une texture rugueuse qui s'imprègne amoureusement des sauces, et œufs frais bio cassés un à un au comptoir.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-sans font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase text-[#FA6755] mb-2.5">
-            LES INGRÉDIENTS SACRÉS
-          </h2>
-          <p className="font-serif text-[#D9D9D9]/90 text-sm sm:text-base md:text-[17px] leading-[1.75]">
-            Ici, le parmesan Reggiano affiné est sacré et nos sauces mijotent des heures avec patience. Nos matières premières proviennent de terroirs d'exception, sans artifice : la pureté du produit brut et la générosité des grandes tablées de partage.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-sans font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase text-[#FA6755] mb-2.5">
-            POUR TOUS LES CONVERTIS
-          </h2>
-          <p className="font-serif text-[#D9D9D9]/90 text-sm sm:text-base md:text-[17px] leading-[1.75]">
-            Un sanctuaire chaleureux et accessible au 36 Rue Condorcet, dans le 9e arrondissement de Paris. Que ce soit pour un déjeuner réconfortant ou une célébration nocturne à la lueur des bougies, notre temple vous ouvre ses portes.
-          </p>
-        </section>
+        {about.sections.map((section) => (
+          <section key={section.id}>
+            <h2 className="font-sans font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase text-[#FA6755] mb-2.5">
+              {section.title}
+            </h2>
+            <p className="font-serif text-[#D9D9D9]/90 text-sm sm:text-base md:text-[17px] leading-[1.75]">
+              {section.body}
+            </p>
+          </section>
+        ))}
 
         <div className="pt-3">
           <p className="font-sans font-bold text-xs sm:text-[13px] tracking-[0.2em] uppercase text-[#FA6755]">
-            VENEZ AFFAMÉ. REPARTEZ CONVERTI.
+            {about.closingTagline}
           </p>
         </div>
 
@@ -223,7 +199,7 @@ export const AboutView: React.FC<AboutViewProps> = () => {
           />
         </div>
         <p className="mt-3 font-sans text-[10px] tracking-[0.3em] uppercase text-white/40">
-          ABBY PARIS — 36 RUE CONDORCET, 75009
+          {about.footerText}
         </p>
       </footer>
 

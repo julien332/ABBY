@@ -8,11 +8,20 @@ import {
   resetMenuData,
 } from '../data/menuData';
 import {
+  SiteContent,
+  getSiteContent,
+  saveSiteContent,
+  resetSiteContent,
+  mergeSiteContent,
+} from '../data/siteContent';
+import { SiteContentAdminPanel } from './SiteContentAdminPanel';
+import {
   Lock,
   Unlock,
   Save,
   RotateCcw,
   Copy,
+  Upload,
   Plus,
   Trash2,
   X,
@@ -27,6 +36,7 @@ interface AdminViewProps {
 }
 
 type TabKey = 'midi' | 'soir' | 'boissons' | 'vins';
+type AdminMode = 'menu' | 'content';
 
 const ADMIN_PASSWORD = 'inpastawetrust';
 const SESSION_AUTH_KEY = 'abby_admin_authenticated';
@@ -42,18 +52,25 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState(false);
 
-  // 2. Données du menu
+  // 2. Mode d'édition ('menu' ou 'content') & données
+  const [adminMode, setAdminMode] = useState<AdminMode>('menu');
   const [menu, setMenu] = useState<FullMenu>(() => getMenuData());
+  const [siteContent, setSiteContent] = useState<SiteContent>(() => getSiteContent());
   const [activeTab, setActiveTab] = useState<TabKey>('soir');
 
-  // 3. Feedbacks visuels
+  // 3. Feedbacks visuels et modales
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
+  const [importSuccess, setImportSuccess] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importJsonText, setImportJsonText] = useState('');
+  const [importError, setImportError] = useState<string | null>(null);
 
   // Synchronisation initiale
   useEffect(() => {
     setMenu(getMenuData());
+    setSiteContent(getSiteContent());
   }, []);
 
   const handleLogin = (e: React.FormEvent) => {
@@ -127,19 +144,28 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
     setSaveSuccess(false);
   };
 
-  // Sauvegarder dans le localStorage
+  // Sauvegarder dans le localStorage selon le mode actif
   const handleSave = () => {
-    saveMenuData(menu);
+    if (adminMode === 'menu') {
+      saveMenuData(menu);
+    } else {
+      saveSiteContent(siteContent);
+    }
     setSaveSuccess(true);
     setTimeout(() => {
       setSaveSuccess(false);
     }, 3500);
   };
 
-  // Réinitialiser la carte d'origine
+  // Réinitialiser les données d'origine du mode actif
   const handleConfirmReset = () => {
-    const fresh = resetMenuData();
-    setMenu(fresh);
+    if (adminMode === 'menu') {
+      const fresh = resetMenuData();
+      setMenu(fresh);
+    } else {
+      const fresh = resetSiteContent();
+      setSiteContent(fresh);
+    }
     setResetModalOpen(false);
     setSaveSuccess(true);
     setTimeout(() => {
@@ -147,15 +173,46 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
     }, 3500);
   };
 
-  // Exporter en JSON
+  // Exporter en JSON selon le mode actif
   const handleExportJson = async () => {
     try {
-      const jsonStr = JSON.stringify(menu, null, 2);
+      const payload = adminMode === 'menu' ? menu : siteContent;
+      const jsonStr = JSON.stringify(payload, null, 2);
       await navigator.clipboard.writeText(jsonStr);
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 3000);
     } catch (err) {
       console.error('Erreur lors de la copie du JSON:', err);
+    }
+  };
+
+  // Importer depuis JSON selon le mode actif
+  const handleConfirmImport = () => {
+    setImportError(null);
+    try {
+      const parsed = JSON.parse(importJsonText);
+      if (adminMode === 'menu') {
+        if (!parsed || !parsed.midi || !parsed.soir || !parsed.boissons || !parsed.vins) {
+          setImportError('Format JSON invalide pour le menu (sections midi, soir, boissons ou vins manquantes).');
+          return;
+        }
+        setMenu(parsed as FullMenu);
+        saveMenuData(parsed as FullMenu);
+      } else {
+        if (!parsed || typeof parsed !== 'object' || (!parsed.homeHero && !parsed.links && !parsed.homeHoursMap)) {
+          setImportError('Format JSON invalide pour le contenu du site.');
+          return;
+        }
+        const merged = mergeSiteContent(parsed);
+        setSiteContent(merged);
+        saveSiteContent(merged);
+      }
+      setImportModalOpen(false);
+      setImportJsonText('');
+      setImportSuccess(true);
+      setTimeout(() => setImportSuccess(false), 3500);
+    } catch {
+      setImportError('JSON invalide : vérifiez la syntaxe avant d’importer.');
     }
   };
 
@@ -245,21 +302,52 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
       {/* 1. BARRE SUPÉRIEURE DE NAVIGATION ET ACTIONS */}
       <header className="shrink-0 bg-[#252525] border-b border-white/10 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 z-20">
         
-        {/* Titre & Statut */}
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#966EA3]/20 flex items-center justify-center text-[#FA6755]">
-            <Unlock className="w-4 h-4" />
+        {/* Titre & Sélecteur d'espace de travail */}
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-[#966EA3]/20 flex items-center justify-center text-[#FA6755]">
+              <Unlock className="w-4 h-4" />
+            </div>
+            <div>
+              <h1 className="font-sans font-bold text-xs sm:text-sm tracking-[0.16em] uppercase text-white">
+                {adminMode === 'menu' ? 'ADMINISTRATION DU MENU' : 'TEXTES, LIENS & HORAIRES'}
+              </h1>
+              <p className="text-[11px] font-serif text-white/60">
+                Modifications instantanées synchronisées en direct
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-sans font-bold text-xs sm:text-sm tracking-[0.16em] uppercase text-white flex items-center gap-2">
-              <span>ADMINISTRATION DU MENU</span>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-[#FA6755]/20 text-[#FA6755] font-mono">
-                LOCALSTORAGE
-              </span>
-            </h1>
-            <p className="text-[11px] font-serif text-white/60">
-              Modifications instantanées synchronisées en direct
-            </p>
+
+          {/* Bascule Menu & Carte | Textes, Liens & Horaires */}
+          <div className="inline-flex items-center p-1 rounded-lg bg-[#1a1a1a] border border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                setAdminMode('menu');
+                setSaveSuccess(false);
+              }}
+              className={`px-3.5 py-1.5 rounded-md font-sans text-xs font-semibold tracking-wider uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                adminMode === 'menu'
+                  ? 'bg-[#FA6755] text-white'
+                  : 'text-white/65 hover:text-white'
+              }`}
+            >
+              Menu &amp; Carte
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAdminMode('content');
+                setSaveSuccess(false);
+              }}
+              className={`px-3.5 py-1.5 rounded-md font-sans text-xs font-semibold tracking-wider uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                adminMode === 'content'
+                  ? 'bg-[#FA6755] text-white'
+                  : 'text-white/65 hover:text-white'
+              }`}
+            >
+              Textes, Liens &amp; Horaires
+            </button>
           </div>
         </div>
 
@@ -270,7 +358,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FA6755] hover:bg-[#e14e3b] text-white font-sans font-bold text-xs tracking-[0.14em] uppercase transition-all shadow-md cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FA6755] hover:bg-[#e14e3b] text-white font-sans font-bold text-xs tracking-[0.14em] uppercase transition-all shadow-md cursor-pointer whitespace-nowrap shrink-0"
           >
             <Save className="w-3.5 h-3.5" />
             <span>Enregistrer</span>
@@ -280,19 +368,38 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white font-sans text-xs tracking-wider uppercase transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white font-sans text-xs tracking-wider uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0"
             title="Copier le JSON complet dans le presse-papier"
           >
             <Copy className="w-3.5 h-3.5 text-[#966EA3]" />
             <span className="hidden sm:inline">Exporter JSON</span>
           </button>
 
+          {/* Importer JSON */}
+          <button
+            type="button"
+            onClick={() => {
+              setImportError(null);
+              setImportJsonText('');
+              setImportModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white font-sans text-xs tracking-wider uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            title="Importer une configuration JSON sauvegardée"
+          >
+            <Upload className="w-3.5 h-3.5 text-white/75" />
+            <span className="hidden md:inline">Importer JSON</span>
+          </button>
+
           {/* Réinitialiser */}
           <button
             type="button"
             onClick={() => setResetModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-red-500/20 hover:border-red-500/40 text-white/80 hover:text-red-400 font-sans text-xs tracking-wider uppercase transition-colors cursor-pointer"
-            title="Rétablir la carte d'origine"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-red-500/20 hover:border-red-500/40 text-white/80 hover:text-red-400 font-sans text-xs tracking-wider uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            title={
+              adminMode === 'menu'
+                ? 'Rétablir la carte d’origine'
+                : 'Rétablir les textes, liens et horaires d’origine'
+            }
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Réinitialiser</span>
@@ -312,7 +419,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-sans text-xs tracking-wider uppercase transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-sans text-xs tracking-wider uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>Voir le site</span>
@@ -321,11 +428,15 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
         </div>
       </header>
 
-      {/* BANNIÈRE DE SUCCÈS (TOAST) */}
+      {/* BANNIÈRES DE SUCCÈS (TOAST) */}
       {saveSuccess && (
         <div className="bg-emerald-600/90 text-white text-xs font-sans tracking-widest uppercase py-2 px-4 text-center flex items-center justify-center gap-2 animate-fadeIn z-10 shadow-md">
           <CheckCircle2 className="w-4 h-4" />
-          <span>Modifications enregistrées ! La carte en ligne est à jour.</span>
+          <span>
+            {adminMode === 'menu'
+              ? 'Modifications enregistrées ! La carte en ligne est à jour.'
+              : 'Modifications enregistrées ! Les textes, liens et horaires sont à jour.'}
+          </span>
         </div>
       )}
 
@@ -336,31 +447,48 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
         </div>
       )}
 
-      {/* 2. ONGLETS DES SECTIONS DU MENU */}
-      <div className="shrink-0 bg-[#202020] border-b border-white/5 px-4 sm:px-8 py-3 flex items-center justify-center gap-2 sm:gap-4 overflow-x-auto">
-        {(['midi', 'soir', 'boissons', 'vins'] as TabKey[]).map((tab) => {
-          const isActive = activeTab === tab;
-          return (
-            <button
-              key={tab}
-              onClick={() => {
-                setActiveTab(tab);
-                setSaveSuccess(false);
-              }}
-              className={`px-5 sm:px-7 py-1.5 sm:py-2 rounded-full font-sans text-xs sm:text-[13px] tracking-[0.16em] uppercase font-bold transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-[#FA6755] text-white shadow-md'
-                  : 'border border-[#FA6755]/40 text-[#FA6755] hover:border-[#FA6755] hover:bg-[#FA6755]/10'
-              }`}
-            >
-              {tab}
-            </button>
-          );
-        })}
-      </div>
+      {importSuccess && (
+        <div className="bg-emerald-600/90 text-white text-xs font-sans tracking-widest uppercase py-2 px-4 text-center flex items-center justify-center gap-2 animate-fadeIn z-10 shadow-md">
+          <CheckCircle2 className="w-4 h-4" />
+          <span>Configuration JSON importée et appliquée !</span>
+        </div>
+      )}
 
-      {/* 3. ZONE PRINCIPALE ÉDITABLE DÉROULANTE */}
-      <main className="flex-1 overflow-y-auto px-4 sm:px-8 md:px-12 py-8 max-w-5xl w-full mx-auto space-y-10">
+      {adminMode === 'content' ? (
+        <SiteContentAdminPanel
+          content={siteContent}
+          onChange={(updated) => {
+            setSiteContent(updated);
+            setSaveSuccess(false);
+          }}
+        />
+      ) : (
+        <>
+          {/* 2. ONGLETS DES SECTIONS DU MENU */}
+          <div className="shrink-0 bg-[#202020] border-b border-white/5 px-4 sm:px-8 py-3 flex items-center justify-center gap-2 sm:gap-4 overflow-x-auto">
+            {(['midi', 'soir', 'boissons', 'vins'] as TabKey[]).map((tab) => {
+              const isActive = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  onClick={() => {
+                    setActiveTab(tab);
+                    setSaveSuccess(false);
+                  }}
+                  className={`px-5 sm:px-7 py-1.5 sm:py-2 rounded-full font-sans text-xs sm:text-[13px] tracking-[0.16em] uppercase font-bold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#FA6755] text-white shadow-md'
+                      : 'border border-[#FA6755]/40 text-[#FA6755] hover:border-[#FA6755] hover:bg-[#FA6755]/10'
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 3. ZONE PRINCIPALE ÉDITABLE DÉROULANTE */}
+          <main className="flex-1 overflow-y-auto px-4 sm:px-8 md:px-12 py-8 max-w-5xl w-full mx-auto space-y-10">
         
         {/* Titre et sous-titre de la section active */}
         <div className="bg-[#262626] border border-white/10 rounded-xl p-5 space-y-3">
@@ -561,6 +689,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
         </div>
 
       </main>
+        </>
+      )}
 
       {/* MODAL DE CONFIRMATION DE RÉINITIALISATION */}
       {resetModalOpen && (
@@ -570,25 +700,91 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
               <RotateCcw className="w-6 h-6" />
             </div>
             <h3 className="font-sans font-bold text-base tracking-[0.12em] uppercase text-white">
-              Réinitialiser la carte ?
+              {adminMode === 'menu'
+                ? 'Réinitialiser la carte ?'
+                : 'Réinitialiser les textes, liens et horaires ?'}
             </h3>
             <p className="font-serif text-xs text-white/70 leading-relaxed">
-              Toutes les modifications apportées depuis le panneau d'administration seront effacées et remplacées par la carte d'origine par défaut.
+              {adminMode === 'menu'
+                ? "Toutes les modifications apportées à la carte depuis le panneau d'administration seront effacées et remplacées par la carte d'origine par défaut."
+                : 'Toutes les modifications apportées aux textes, redirections et horaires seront effacées et remplacées par les valeurs d’origine par défaut (sans toucher au menu).'}
             </p>
             <div className="flex items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setResetModalOpen(false)}
-                className="px-4 py-2 rounded-lg border border-white/20 text-white font-sans text-xs tracking-wider uppercase hover:bg-white/10"
+                className="px-4 py-2 rounded-lg border border-white/20 text-white font-sans text-xs tracking-wider uppercase hover:bg-white/10 cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={handleConfirmReset}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-sans font-bold text-xs tracking-wider uppercase transition-colors"
+                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-sans font-bold text-xs tracking-wider uppercase transition-colors cursor-pointer"
               >
                 Confirmer la réinitialisation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL D'IMPORT JSON */}
+      {importModalOpen && (
+        <div className="fixed inset-0 z-[250] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#292929] border border-white/15 rounded-2xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-sans font-bold text-base tracking-[0.12em] uppercase text-white">
+                {adminMode === 'menu'
+                  ? 'Importer une carte (JSON)'
+                  : 'Importer textes, liens & horaires (JSON)'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(false)}
+                className="p-1 text-white/60 hover:text-white cursor-pointer"
+                aria-label="Fermer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="font-serif text-xs text-white/70 leading-relaxed">
+              Collez ci-dessous un JSON exporté précédemment pour restaurer ou appliquer vos réglages instantanément.
+            </p>
+
+            <textarea
+              rows={8}
+              value={importJsonText}
+              onChange={(e) => {
+                setImportJsonText(e.target.value);
+                setImportError(null);
+              }}
+              placeholder='{ ... }'
+              className="w-full bg-[#181818] border border-white/15 rounded-lg p-3 text-white font-mono text-xs focus:outline-none focus:border-[#FA6755] resize-y"
+            />
+
+            {importError && (
+              <div className="flex items-center gap-2 text-xs font-sans text-[#FA6755]">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{importError}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(false)}
+                className="px-4 py-2 rounded-lg border border-white/20 text-white font-sans text-xs tracking-wider uppercase hover:bg-white/10 cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmImport}
+                className="px-4 py-2 rounded-lg bg-[#FA6755] hover:bg-[#e14e3b] text-white font-sans font-bold text-xs tracking-wider uppercase transition-colors cursor-pointer"
+              >
+                Importer et appliquer
               </button>
             </div>
           </div>

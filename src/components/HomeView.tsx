@@ -1,5 +1,11 @@
 import React, { useEffect } from 'react';
 import { Clock, MapPin, Navigation, Calendar, ArrowUp } from 'lucide-react';
+import {
+  useSiteContent,
+  computeGoogleMapsStatus,
+  formatDayHours,
+  getParisDayIndex,
+} from '../data/siteContent';
 
 // @ts-ignore
 import bgVideo from '../assets/abbyshort.mp4';
@@ -12,6 +18,7 @@ interface HomeViewProps {
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
+  const { links, homeHero, homeHoursMap } = useSiteContent();
   useEffect(() => {
     const video = document.getElementById('abby-bg-video') as HTMLVideoElement | null;
     if (!video) return;
@@ -96,68 +103,14 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
     }
   };
 
-  const ZENCHEF_URL = 'https://module.zenchef.com/fr/restaurant/abby-paris';
-  const MAPS_DIR_URL = 'https://www.google.com/maps/dir/?api=1&destination=ABBY+36+Rue+Condorcet+75009+Paris';
+  const ZENCHEF_URL = links.reservationUrl;
+  const MAPS_DIR_URL = links.mapsDirectionsUrl;
+  const MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(
+    links.mapsEmbedQuery || '36 Rue Condorcet, 75009 Paris'
+  )}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
 
-  // Calcul du statut en temps réel selon le fuseau de Paris (Europe/Paris) comme sur Google Maps
-  const getGoogleMapsStatus = () => {
-    try {
-      const now = new Date();
-      const parts = new Intl.DateTimeFormat('fr-FR', {
-        timeZone: 'Europe/Paris',
-        weekday: 'short',
-        hour: 'numeric',
-        minute: 'numeric',
-        hour12: false,
-      }).formatToParts(now);
-
-      const weekday = (parts.find((p) => p.type === 'weekday')?.value || '').toLowerCase();
-      const hour = parseInt(parts.find((p) => p.type === 'hour')?.value || '0', 10);
-      const minute = parseInt(parts.find((p) => p.type === 'minute')?.value || '0', 10);
-      const totalMinutes = hour * 60 + minute;
-
-      // Lundi = fermé toute la journée
-      if (weekday.startsWith('lun')) {
-        return { isOpen: false, text: 'Fermé ⋅ Ouvre mardi à 12:00' };
-      }
-
-      // Mardi à Dimanche :
-      // Service midi : 12:00 (720 min) à 14:30 (870 min)
-      // Service soir : 19:30 (1170 min) à 23:00 (1380 min)
-      if (totalMinutes < 720) {
-        return { isOpen: false, text: 'Fermé ⋅ Ouvre à 12:00' };
-      }
-      if (totalMinutes >= 720 && totalMinutes < 870) {
-        return { isOpen: true, text: 'Ouvert ⋅ Ferme à 14:30' };
-      }
-      if (totalMinutes >= 870 && totalMinutes < 1170) {
-        return { isOpen: false, text: 'Fermé ⋅ Ouvre à 19:30' };
-      }
-      if (totalMinutes >= 1170 && totalMinutes < 1380) {
-        return { isOpen: true, text: 'Ouvert ⋅ Ferme à 23:00' };
-      }
-      // Après 23:00
-      if (weekday.startsWith('dim')) {
-        return { isOpen: false, text: 'Fermé ⋅ Ouvre mardi à 12:00' };
-      }
-      return { isOpen: false, text: 'Fermé ⋅ Ouvre demain à 12:00' };
-    } catch {
-      return { isOpen: true, text: 'Ouvert ⋅ Ferme à 23:00' };
-    }
-  };
-
-  const statusInfo = getGoogleMapsStatus();
-  const currentDayIndex = new Date().getDay(); // 0 = Dimanche, 1 = Lundi, ..., 6 = Samedi
-
-  const SCHEDULE_DAYS = [
-    { day: 'Lundi', hours: 'Fermé', dayIndex: 1 },
-    { day: 'Mardi', hours: '12:00–14:30, 19:30–23:00', dayIndex: 2 },
-    { day: 'Mercredi', hours: '12:00–14:30, 19:30–23:00', dayIndex: 3 },
-    { day: 'Jeudi', hours: '12:00–14:30, 19:30–23:00', dayIndex: 4 },
-    { day: 'Vendredi', hours: '12:00–14:30, 19:30–23:00', dayIndex: 5 },
-    { day: 'Samedi', hours: '12:00–14:30, 19:30–23:00', dayIndex: 6 },
-    { day: 'Dimanche', hours: '12:00–14:30, 19:30–23:00', dayIndex: 0 },
-  ];
+  const statusInfo = computeGoogleMapsStatus(homeHoursMap);
+  const currentDayIndex = getParisDayIndex();
 
   return (
     <>
@@ -258,9 +211,19 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
             </div>
 
             <h1 className="font-serif text-white text-sm sm:text-base md:text-lg lg:text-[21px] leading-[1.38] sm:leading-[1.42] tracking-[0.06em] uppercase text-balance max-w-2xl mx-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
-              Pâtes fraîches pétries et façonnées sur place chaque matin.<br />
-              Produits d'exception, sauces explosives et recettes de saison.<br />
-              Les meilleures pâtes de Paris.
+              {homeHero.headlineLine1}
+              {homeHero.headlineLine2 && (
+                <>
+                  <br />
+                  {homeHero.headlineLine2}
+                </>
+              )}
+              {homeHero.headlineLine3 && (
+                <>
+                  <br />
+                  {homeHero.headlineLine3}
+                </>
+              )}
             </h1>
 
             {/* Bouton Réserver */}
@@ -270,7 +233,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
               rel="noopener noreferrer"
               className="mt-6 sm:mt-7 px-8 py-3 rounded-full bg-transparent border border-white/60 text-white font-sans font-bold text-xs sm:text-[13px] tracking-[0.18em] uppercase transition-all duration-300 hover:border-[#966EA3] hover:text-white hover:bg-[#966EA3]/20 active:bg-[#966EA3] active:border-[#966EA3] active:scale-95 shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:shadow-[0_0_20px_rgba(150,110,163,0.6)] cursor-pointer pointer-events-auto backdrop-blur-sm"
             >
-              Réserver une table
+              {homeHero.ctaLabel}
             </a>
           </div>
 
@@ -287,7 +250,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
             <div className="flex items-center justify-center gap-3 w-full max-w-xs sm:max-w-md px-4 mb-2">
               <div className="h-[1px] bg-white/40 flex-1 hidden sm:block" />
               <p className="font-sans font-light text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.25em] sm:tracking-[0.3em] uppercase text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] whitespace-nowrap">
-                36 RUE CONDORCET, 75009 PARIS
+                {homeHero.addressLine}
               </p>
               <div className="h-[1px] bg-white/40 flex-1 hidden sm:block" />
             </div>
@@ -300,7 +263,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
               aria-label="Faire défiler vers les horaires d'ouverture et le plan d'accès"
             >
               <span className="font-sans font-light text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.28em] uppercase text-white/80 group-hover:text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] transition-colors">
-                Horaires &amp; Plan
+                {homeHero.scrollIndicatorLabel}
               </span>
               <div className="relative w-[1px] h-5 sm:h-6 bg-white/25 overflow-hidden rounded-full">
                 <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-transparent via-white to-transparent animate-scroll-line" />
@@ -319,10 +282,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
           {/* Header de la section sans couleur vive */}
           <div className="w-full max-w-6xl mx-auto text-center mb-4 sm:mb-6">
             <h2 className="font-sans font-bold text-xl sm:text-2xl md:text-3xl tracking-[0.14em] uppercase text-white drop-shadow-md">
-              HORAIRES &amp; ACCÈS
+              {homeHoursMap.sectionTitle}
             </h2>
             <p className="mt-1 font-serif text-[#D9D9D9]/75 text-xs sm:text-sm tracking-wide">
-              36 Rue Condorcet, 75009 Paris · Façonné chaque matin sous vos yeux
+              {homeHoursMap.sectionSubtitle}
             </p>
           </div>
 
@@ -336,7 +299,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                 <div className="flex items-center gap-2.5 pb-3 mb-3 border-b border-white/10">
                   <Clock className="w-4 h-4 text-white/80 shrink-0" />
                   <h3 className="font-sans font-bold text-sm sm:text-base tracking-[0.16em] uppercase text-white">
-                    Horaires d'ouverture
+                    {homeHoursMap.hoursCardTitle}
                   </h3>
                 </div>
 
@@ -358,11 +321,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
 
                 {/* Liste des 7 jours style Google Maps (sans orange ni violet) */}
                 <div className="space-y-1 text-xs sm:text-[13px] font-sans">
-                  {SCHEDULE_DAYS.map((item) => {
+                  {homeHoursMap.schedule.map((item) => {
                     const isToday = currentDayIndex === item.dayIndex;
                     return (
                       <div
-                        key={item.day}
+                        key={item.dayIndex}
                         className={`flex justify-between items-center py-1.5 px-2.5 rounded-lg transition-colors ${
                           isToday
                             ? 'bg-white/10 font-bold text-white'
@@ -373,12 +336,12 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                           <span>{item.day}</span>
                           {isToday && (
                             <span className="text-[10px] font-normal tracking-wider text-white/50 uppercase">
-                              (Aujourd'hui)
+                              {homeHoursMap.todayLabel}
                             </span>
                           )}
                         </span>
                         <span className="font-mono text-xs sm:text-[13px] text-right text-white/90">
-                          {item.hours}
+                          {formatDayHours(item, homeHoursMap.closedLabel)}
                         </span>
                       </div>
                     );
@@ -390,10 +353,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                   <Navigation className="w-4 h-4 text-white/70 shrink-0 mt-0.5" />
                   <div className="text-[11px] sm:text-xs leading-relaxed text-white/80">
                     <p className="font-sans font-semibold tracking-wide uppercase text-white">
-                      36 Rue Condorcet, 75009 Paris
+                      {homeHoursMap.addressTitle}
                     </p>
                     <p className="font-serif text-white/60 mt-0.5">
-                      Métro Anvers (Ligne 2) · Cadet &amp; Poissonnière (Ligne 7)
+                      {homeHoursMap.metroInfo}
                     </p>
                   </div>
                 </div>
@@ -408,7 +371,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                   className="flex-1 py-2.5 px-4 rounded-xl bg-white text-black hover:bg-white/90 font-sans font-bold text-xs tracking-[0.14em] uppercase text-center transition-all duration-200 shadow-md hover:shadow-lg active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Calendar className="w-3.5 h-3.5 text-black" />
-                  <span>Réserver</span>
+                  <span>{homeHoursMap.reserveButtonLabel}</span>
                 </a>
 
                 {onOpenContact && (
@@ -417,7 +380,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                     onClick={onOpenContact}
                     className="py-2.5 px-4 rounded-xl border border-white/20 hover:border-white/50 text-white/90 hover:text-white font-sans font-medium text-xs tracking-[0.14em] uppercase transition-all duration-200 cursor-pointer"
                   >
-                    Contact
+                    {homeHoursMap.contactButtonLabel}
                   </button>
                 )}
               </div>
@@ -430,7 +393,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                 <div className="flex items-center gap-2 text-white">
                   <MapPin className="w-4 h-4 text-white/80 shrink-0" />
                   <span className="font-sans font-semibold text-xs tracking-wider uppercase truncate">
-                    ABBY · Paris 9e
+                    {homeHoursMap.mapHeaderTitle}
                   </span>
                 </div>
 
@@ -441,15 +404,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] sm:text-[11px] font-sans font-semibold tracking-wider uppercase transition-colors shrink-0 cursor-pointer"
                 >
                   <Navigation className="w-3 h-3 text-white/80" />
-                  <span>Itinéraire Google</span>
+                  <span>{homeHoursMap.directionsButtonLabel}</span>
                 </a>
               </div>
 
               {/* Vue de la carte interactive en mode sombre */}
               <div className="relative flex-1 min-h-[260px] sm:min-h-[300px] lg:min-h-[360px] w-full bg-[#1e1e1e]">
                 <iframe
-                  title="Plan d'accès interactif au restaurant ABBY 36 Rue Condorcet Paris 9"
-                  src="https://maps.google.com/maps?q=36+Rue+Condorcet,+75009+Paris&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  title={`Plan d'accès interactif ${homeHoursMap.mapHeaderTitle}`}
+                  src={MAPS_EMBED_URL}
                   className="w-full h-full absolute inset-0 border-0"
                   style={{
                     filter: 'invert(90%) hue-rotate(180deg) contrast(1.15) brightness(0.92)',
@@ -462,10 +425,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                 {/* Badge d'adresse flottant sobre */}
                 <div className="absolute bottom-3 left-3 pointer-events-none z-10 px-3 py-1.5 rounded-lg bg-black/85 border border-white/20 backdrop-blur-md shadow-lg">
                   <p className="font-sans font-bold text-[10px] tracking-[0.14em] uppercase text-white">
-                    36 RUE CONDORCET, 75009 PARIS
+                    {homeHoursMap.mapBadgeTitle}
                   </p>
                   <p className="font-serif text-[9px] text-white/70">
-                    Pâtes fraîches chaque matin
+                    {homeHoursMap.mapBadgeSubtitle}
                   </p>
                 </div>
               </div>
@@ -476,7 +439,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
           {/* Footer Section 2 & Bouton Remonter */}
           <div className="w-full max-w-6xl mx-auto pt-4 mt-2 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <p className="font-sans font-light text-[9px] sm:text-[10px] tracking-[0.25em] uppercase text-white/50">
-              ABBY PARIS · 36 RUE CONDORCET 75009 PARIS · RESTAURANT DE PÂTES FRAÎCHES
+              {homeHoursMap.footerText}
             </p>
 
             <button
@@ -485,7 +448,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 hover:text-white font-sans text-[10px] tracking-[0.18em] uppercase transition-all duration-200 cursor-pointer"
             >
               <ArrowUp className="w-3 h-3 text-white/80" />
-              <span>Retour en haut</span>
+              <span>{homeHoursMap.backToTopLabel}</span>
             </button>
           </div>
         </section>
