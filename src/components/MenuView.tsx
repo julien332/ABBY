@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useMenuData } from '../data/menuData';
+import React, { useState, useEffect } from 'react';
+import { FullMenu, getMenuData, MENU_UPDATED_EVENT } from '../data/menuData';
 import { useSiteContent } from '../data/siteContent';
 
 // @ts-ignore
@@ -23,8 +23,28 @@ type TabType = 'midi' | 'soir' | 'boissons' | 'vins';
 export const MenuView: React.FC<MenuViewProps> = () => {
   const [activeTab, setActiveTab] = useState<TabType>('soir');
   const [characterBounce, setCharacterBounce] = useState(false);
-  const menuData = useMenuData();
+  const [menuData, setMenuData] = useState<FullMenu>(() => getMenuData());
   const { menuChrome } = useSiteContent();
+
+  // Écoute de l'événement personnalisé pour synchroniser la carte en direct avec l'admin
+  useEffect(() => {
+    const handleMenuUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<FullMenu>;
+      if (customEvent && customEvent.detail) {
+        setMenuData(customEvent.detail);
+      } else {
+        setMenuData(getMenuData());
+      }
+    };
+
+    window.addEventListener(MENU_UPDATED_EVENT, handleMenuUpdate);
+    window.addEventListener('storage', handleMenuUpdate);
+
+    return () => {
+      window.removeEventListener(MENU_UPDATED_EVENT, handleMenuUpdate);
+      window.removeEventListener('storage', handleMenuUpdate);
+    };
+  }, []);
 
   // Déclenche une petite réaction / danse des adorateurs au changement d'onglet
   const handleTabChange = (tab: TabType) => {

@@ -6,9 +6,6 @@ import { MenuView } from './components/MenuView';
 import { ContactModal } from './components/ContactModal';
 import { AdminView } from './components/AdminView';
 import { CustomCursor } from './components/CustomCursor';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { initSiteContentSync } from './data/siteContent';
-import { initMenuDataSync } from './data/menuData';
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -31,12 +28,6 @@ export default function App() {
     }
     return false;
   });
-
-  // Synchronisation initiale avec Firebase Firestore (textes, liens, horaires, menu)
-  useEffect(() => {
-    initSiteContentSync();
-    initMenuDataSync();
-  }, []);
 
   // Synchronisation de l'URL pour l'administration (#admin)
   useEffect(() => {
@@ -96,8 +87,7 @@ export default function App() {
   }, []);
 
   return (
-    <ErrorBoundary>
-      <div className="min-h-screen bg-[#2E2E2E] text-[#D9D9D9] flex flex-col font-body selection:bg-[#966EA3] selection:text-white md:cursor-none">
+    <div className="min-h-screen bg-[#2E2E2E] text-[#D9D9D9] flex flex-col font-body selection:bg-[#966EA3] selection:text-white md:cursor-none">
       {/* CURSEUR PERSONNALISÉ PENNE */}
       <CustomCursor />
 
@@ -135,11 +125,10 @@ export default function App() {
         onClose={() => setContactModalOpen(false)}
       />
 
-        {/* ACCÈS SECRET ADMIN (#admin) */}
-        {isAdminOpen && (
-          <AdminView onClose={handleCloseAdmin} />
-        )}
-      </div>
-    </ErrorBoundary>
+      {/* ACCÈS SECRET ADMIN (#admin) */}
+      {isAdminOpen && (
+        <AdminView onClose={handleCloseAdmin} />
+      )}
+    </div>
   );
 }
