@@ -1,3 +1,12 @@
+import { useState, useEffect } from 'react';
+import {
+  doc,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -25,278 +34,144 @@ export interface FullMenu {
   vins: MenuSection;
 }
 
+/**
+ * Squelette structurel neutre stocké dans Git (sans aucun plat ni prix).
+ * Le menu complet est chargé dynamiquement depuis Firebase Firestore
+ * (ou depuis menuData.local.json en développement local si présent).
+ */
 export const DEFAULT_MENU_DATA: FullMenu = {
   midi: {
-    title: 'FORMULE DÉJEUNER DU TEMPLE',
-    subtitle: 'Du mardi au vendredi midi · Plat + Café ou Boisson 19 €',
-    categories: [
-      {
-        id: 'midi-invocations',
-        title: 'INVOCATIONS DU MIDI',
-        items: [
-          {
-            id: 'midi-focaccia',
-            name: 'FOCACCIA À L’HUILE D’OLIVE',
-            description: 'Focaccia maison au romarin et fleur de sel de Guérande',
-            price: '6',
-          },
-          {
-            id: 'midi-burrata',
-            name: 'BURRATA DES POUILLES',
-            description: 'Tomates confites, basilic frais et réduction balsamique',
-            price: '9',
-          },
-        ],
-      },
-      {
-        id: 'midi-offrandes',
-        title: 'PÂTES DU JOUR',
-        items: [
-          {
-            id: 'midi-rigatoni-carbonara',
-            name: 'RIGATONI ALLA CARBONARA',
-            description: "Guanciale croustillant du Latium, pecorino romano, jaunes d'œufs bio, poivre concassé",
-            price: '18',
-          },
-          {
-            id: 'midi-tagliatelles-bolognese',
-            name: 'TAGLIATELLES À LA BOLOGNESE',
-            description: 'Ragoût de bœuf mijoté 6 heures, vin rouge, parmesan 24 mois',
-            price: '18',
-          },
-          {
-            id: 'midi-penne-arrabbiata',
-            name: 'PENNE ALL’ARRABBIATA',
-            description: 'Sauce tomate San Marzano ardente, piment calabrais, ail doux et persil plat',
-            price: '16',
-          },
-        ],
-      },
-    ],
+    title: '',
+    subtitle: '',
+    categories: [],
   },
   soir: {
-    title: 'LE GRIMOIRE DU SOIR',
-    subtitle: 'Chaque plat est un petit acte de dévotion',
-    categories: [
-      {
-        id: 'soir-invocations',
-        title: 'INVOCATIONS',
-        items: [
-          {
-            id: 'soir-bruschette',
-            name: 'BRUSCHETTE CLASSICHE',
-            description: "Pain rustique grillé, concassé de tomates de saison, ail frais, huile d'olive fruitée",
-            price: '11',
-          },
-          {
-            id: 'soir-focaccia',
-            name: 'FOCACCIA À L’HUILE D’OLIVE',
-            description: 'Focaccia pétrie au levain, fleur de sel et romarin frais',
-            price: '12',
-          },
-          {
-            id: 'soir-arancini',
-            name: 'ARANCINI AU SAFRAN',
-            description: 'Croquettes de riz safrané, cœur coulant mozzarella fior di latte, parmesan',
-            price: '13',
-          },
-          {
-            id: 'soir-antipasti',
-            name: 'ANTIPASTI DELLA CASA',
-            description: 'Charcuteries sélectionnées du Latium, légumes confits, olives taggiasche, parmesan affiné',
-            price: '20',
-          },
-        ],
-      },
-      {
-        id: 'soir-offrandes',
-        title: 'OFFRANDES (PÂTES FRAÎCHES FAÇONNÉES LE JOUR MÊME)',
-        items: [
-          {
-            id: 'soir-spaghetti-carbonara',
-            name: 'SPAGHETTI ALLA CARBONARA',
-            description: "Spaghetti au bronze, guanciale poivré croustillant, pecorino romano, jaunes d'œufs bio",
-            price: '20',
-          },
-          {
-            id: 'soir-tagliatelles-bolognese',
-            name: 'TAGLIATELLES À LA BOLOGNESE',
-            description: 'Mijoté traditionnel de bœuf et porc au vin rouge et lait entier, parmesan 24 mois',
-            price: '20',
-          },
-          {
-            id: 'soir-penne-arrabbiata',
-            name: 'PENNE ARRABBIATA',
-            description: 'Tomates San Marzano ardentes, piments frais, ail infusé et parmesan',
-            price: '20',
-          },
-          {
-            id: 'soir-fettuccine-alfredo',
-            name: 'FETTUCCINE ALFREDO',
-            description: 'Beurre doux de baratte, crème double, émulsion de parmesan affiné et poivre blanc',
-            price: '20',
-          },
-          {
-            id: 'soir-figadelu',
-            name: 'FIGADELU',
-            description: "Compotée d'oignons fondants, saucisse corse figatelle, fior di latte, huile au romarin",
-            price: '19',
-          },
-          {
-            id: 'soir-linguine-mer',
-            name: 'LINGUINE AUX FRUITS DE MER',
-            description: 'Moules de bouchot, gambas saisies, calamars dorés, vin blanc et persillade vive',
-            price: '20',
-          },
-        ],
-      },
-      {
-        id: 'soir-enchantements',
-        title: 'ENCHANTEMENTS',
-        items: [
-          {
-            id: 'soir-tiramisu',
-            name: 'BOOZY TIRAMISU',
-            description: "Biscuits imbibés d'espresso corsé, pointe d'amaretto di Saronno, crème mascarpone aérienne",
-            price: '10',
-          },
-          {
-            id: 'soir-affogato',
-            name: 'AFFOGATO AL CAFFÈ',
-            description: 'Glace vanille de Madagascar noyée sous un double expresso brûlant et amandes grillées',
-            price: '7',
-          },
-          {
-            id: 'soir-cannoli',
-            name: 'CANNOLI SICILIANI',
-            description: "Croustillant frit, ricotta fraîche sucrée, pépites de chocolat noir et zestes d'orange",
-            price: '13',
-          },
-        ],
-      },
-    ],
+    title: '',
+    subtitle: '',
+    categories: [],
   },
   boissons: {
-    title: 'APERITIVO & BOISSONS',
-    subtitle: 'Élixirs de dévotion et rafraîchissements du sanctuaire',
-    categories: [
-      {
-        id: 'boissons-cocktails',
-        title: 'APERITIVO & COCKTAILS SIGNATURE',
-        items: [
-          {
-            id: 'boissons-spritz',
-            name: 'ABBY SPRITZ',
-            description: 'Aperol ou Campari, prosecco bio, trait de soda, orange fraîche',
-            price: '10',
-          },
-          {
-            id: 'boissons-negroni',
-            name: 'NEGRONI RITUEL',
-            description: 'Gin London Dry, Campari bitter, vermouth rouge Carpano',
-            price: '11',
-          },
-          {
-            id: 'boissons-espresso-martini',
-            name: 'ESPRESSO MARTINI',
-            description: "Vodka, liqueur de café Kahlúa, shot d'espresso fraîchement extrait",
-            price: '11',
-          },
-        ],
-      },
-      {
-        id: 'boissons-bieres-softs',
-        title: 'BIÈRES & SOFTS',
-        items: [
-          {
-            id: 'boissons-peroni',
-            name: 'PERONI NASTRO AZZURRO (PRESSION 33CL)',
-            description: '',
-            price: '6',
-          },
-          {
-            id: 'boissons-limonata',
-            name: 'LIMONATA MAISON AU CITRON JAUNE & ROMARIN',
-            description: '',
-            price: '5,5',
-          },
-          {
-            id: 'boissons-san-pellegrino',
-            name: 'EAU MINÉRALE SAN PELLEGRINO (75CL)',
-            description: '',
-            price: '5',
-          },
-        ],
-      },
-    ],
+    title: '',
+    subtitle: '',
+    categories: [],
   },
   vins: {
-    title: 'VINS NATURELS & DE TERROIR',
-    subtitle: 'Sélectionnés auprès de vignerons passionnés',
-    categories: [
-      {
-        id: 'vins-blancs',
-        title: 'VINS BLANCS',
-        items: [
-          {
-            id: 'vins-pinot-grigio',
-            name: 'PINOT GRIGIO DELLE VENEZIE DOC',
-            description: 'Frais, floral et minéral · Verre ou Bouteille',
-            price: '7 / 32',
-          },
-          {
-            id: 'vins-gavi',
-            name: 'GAVI DI GAVI, PIÉMONT',
-            description: 'Cépage Cortese, vif, agrumes mûrs et finale saline',
-            price: '8 / 38',
-          },
-        ],
-      },
-      {
-        id: 'vins-rouges',
-        title: 'VINS ROUGES',
-        items: [
-          {
-            id: 'vins-chianti',
-            name: 'CHIANTI CLASSICO DOCG, TOSCANE',
-            description: 'Sangiovese dominant, cerise noire, épices douces',
-            price: '7,5 / 35',
-          },
-          {
-            id: 'vins-montepulciano',
-            name: 'MONTEPULCIANO D’ABRUZZO',
-            description: 'Rond, gorgé de soleil, tanins soyeux',
-            price: '6,5 / 29',
-          },
-        ],
-      },
-    ],
+    title: '',
+    subtitle: '',
+    categories: [],
   },
 };
 
 export const MENU_STORAGE_KEY = 'abby_menu_data';
 export const MENU_UPDATED_EVENT = 'abby_menu_updated';
+export const MENU_REMOTE_STATUS_EVENT = 'abby_menu_remote_status';
+
+const MENU_COLLECTION = 'menu_data';
+const MENU_DOC_ID = 'main';
+const MENU_DOC_PATH = `${MENU_COLLECTION}/${MENU_DOC_ID}`;
+
+const localSeedModules = import.meta.glob('./menuData.local.json', { eager: true }) as Record<
+  string,
+  { default?: Partial<FullMenu> }
+>;
+
+export interface MenuRemoteSyncStatus {
+  loaded: boolean;
+  exists: boolean;
+}
+
+let remoteMenuStatus: MenuRemoteSyncStatus = { loaded: false, exists: false };
+let menuUnsubscribe: (() => void) | null = null;
+
+function cloneSkeleton(): FullMenu {
+  return JSON.parse(JSON.stringify(DEFAULT_MENU_DATA)) as FullMenu;
+}
+
+function asString(val: unknown, fallback = ''): string {
+  return typeof val === 'string' ? val : fallback;
+}
+
+function sanitizeMenuSection(sec: unknown, fallbackTitle = ''): MenuSection {
+  if (!sec || typeof sec !== 'object') {
+    return { title: fallbackTitle, subtitle: '', categories: [] };
+  }
+  const s = sec as Partial<MenuSection>;
+  const categories: MenuCategory[] = Array.isArray(s.categories)
+    ? s.categories.map((cat, cIdx) => {
+        const c = (cat && typeof cat === 'object' ? cat : {}) as Partial<MenuCategory>;
+        const items: MenuItem[] = Array.isArray(c.items)
+          ? c.items.map((item, iIdx) => {
+              const it = (item && typeof item === 'object' ? item : {}) as Partial<MenuItem>;
+              return {
+                id: asString(it.id, `item-${cIdx}-${iIdx}`),
+                name: asString(it.name, ''),
+                description: asString(it.description, ''),
+                price: asString(it.price, ''),
+              };
+            })
+          : [];
+
+        const normalizedCat: MenuCategory = {
+          id: asString(c.id, `cat-${cIdx}`),
+          title: asString(c.title, ''),
+          items,
+        };
+        if (typeof c.subtitle === 'string') {
+          normalizedCat.subtitle = c.subtitle;
+        }
+        return normalizedCat;
+      })
+    : [];
+
+  return {
+    title: asString(s.title, fallbackTitle),
+    subtitle: asString(s.subtitle, ''),
+    categories,
+  };
+}
+
+export function sanitizeMenuData(partial: unknown): FullMenu {
+  if (!partial || typeof partial !== 'object') {
+    return cloneSkeleton();
+  }
+  const p = partial as Partial<FullMenu>;
+  return {
+    midi: sanitizeMenuSection(p.midi),
+    soir: sanitizeMenuSection(p.soir),
+    boissons: sanitizeMenuSection(p.boissons),
+    vins: sanitizeMenuSection(p.vins),
+  };
+}
+
+export function getLocalMenuSeed(): FullMenu | null {
+  const firstMod = Object.values(localSeedModules)[0];
+  if (firstMod && firstMod.default) {
+    return sanitizeMenuData(firstMod.default);
+  }
+  return null;
+}
 
 /**
- * Charge les données depuis le localStorage ou renvoie la carte par défaut
+ * Charge les données depuis le localStorage, ou le seed local si présent, ou le squelette vide
  */
 export function getMenuData(): FullMenu {
   if (typeof window === 'undefined') {
-    return DEFAULT_MENU_DATA;
+    return getLocalMenuSeed() ?? cloneSkeleton();
   }
 
   try {
     const raw = localStorage.getItem(MENU_STORAGE_KEY);
-    if (!raw) return DEFAULT_MENU_DATA;
-    const parsed = JSON.parse(raw);
-    if (parsed && parsed.midi && parsed.soir && parsed.boissons && parsed.vins) {
-      return parsed as FullMenu;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.midi && parsed.soir && parsed.boissons && parsed.vins) {
+        return sanitizeMenuData(parsed);
+      }
     }
   } catch (err) {
     console.error('Erreur lecture localStorage menu:', err);
   }
 
-  return DEFAULT_MENU_DATA;
+  return getLocalMenuSeed() ?? cloneSkeleton();
 }
 
 /**
@@ -306,25 +181,124 @@ export function saveMenuData(data: FullMenu): void {
   if (typeof window === 'undefined') return;
 
   try {
-    localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(data));
-    window.dispatchEvent(new CustomEvent(MENU_UPDATED_EVENT, { detail: data }));
+    const sanitized = sanitizeMenuData(data);
+    localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(sanitized));
+    window.dispatchEvent(new CustomEvent(MENU_UPDATED_EVENT, { detail: sanitized }));
   } catch (err) {
     console.error('Erreur sauvegarde localStorage menu:', err);
   }
 }
 
 /**
- * Réinitialise la carte avec les valeurs par défaut
+ * Réinitialise la carte avec le seed local (si présent) ou le squelette vide
  */
 export function resetMenuData(): FullMenu {
-  if (typeof window === 'undefined') return DEFAULT_MENU_DATA;
+  const fresh = getLocalMenuSeed() ?? cloneSkeleton();
+  if (typeof window === 'undefined') return fresh;
 
   try {
     localStorage.removeItem(MENU_STORAGE_KEY);
-    window.dispatchEvent(new CustomEvent(MENU_UPDATED_EVENT, { detail: DEFAULT_MENU_DATA }));
+    window.dispatchEvent(new CustomEvent(MENU_UPDATED_EVENT, { detail: fresh }));
   } catch (err) {
     console.error('Erreur réinitialisation localStorage menu:', err);
   }
 
-  return DEFAULT_MENU_DATA;
+  return fresh;
+}
+
+export function getRemoteMenuStatus(): MenuRemoteSyncStatus {
+  return remoteMenuStatus;
+}
+
+export function initMenuDataSync(): void {
+  if (typeof window === 'undefined' || menuUnsubscribe) return;
+
+  const ref = doc(db, MENU_COLLECTION, MENU_DOC_ID);
+  menuUnsubscribe = onSnapshot(
+    ref,
+    (snapshot) => {
+      if (snapshot.exists()) {
+        const sanitized = sanitizeMenuData(snapshot.data());
+        remoteMenuStatus = { loaded: true, exists: true };
+        saveMenuData(sanitized);
+      } else {
+        remoteMenuStatus = { loaded: true, exists: false };
+      }
+      window.dispatchEvent(
+        new CustomEvent(MENU_REMOTE_STATUS_EVENT, { detail: remoteMenuStatus })
+      );
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.GET, MENU_DOC_PATH);
+    }
+  );
+}
+
+export async function saveMenuDataToFirestore(data: FullMenu): Promise<FullMenu> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Authentification requise pour enregistrer le menu sur Firebase.');
+  }
+
+  const sanitized = sanitizeMenuData(data);
+  const docRef = doc(db, MENU_COLLECTION, MENU_DOC_ID);
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const existingSnap = await tx.get(docRef);
+      if (!existingSnap.exists()) {
+        tx.set(docRef, {
+          ...sanitized,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser.uid,
+        });
+      } else {
+        const existingData = existingSnap.data();
+        tx.set(docRef, {
+          ...sanitized,
+          createdAt: existingData.createdAt ?? serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser.uid,
+        });
+      }
+    });
+    saveMenuData(sanitized);
+    remoteMenuStatus = { loaded: true, exists: true };
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent(MENU_REMOTE_STATUS_EVENT, { detail: remoteMenuStatus })
+      );
+    }
+    return sanitized;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, MENU_DOC_PATH);
+  }
+}
+
+export function useMenuData(): FullMenu {
+  const [menuData, setMenuData] = useState<FullMenu>(() => getMenuData());
+
+  useEffect(() => {
+    initMenuDataSync();
+
+    const handleMenuUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<FullMenu>;
+      if (customEvent && customEvent.detail) {
+        setMenuData(sanitizeMenuData(customEvent.detail));
+      } else {
+        setMenuData(getMenuData());
+      }
+    };
+
+    window.addEventListener(MENU_UPDATED_EVENT, handleMenuUpdate);
+    window.addEventListener('storage', handleMenuUpdate);
+
+    return () => {
+      window.removeEventListener(MENU_UPDATED_EVENT, handleMenuUpdate);
+      window.removeEventListener('storage', handleMenuUpdate);
+    };
+  }, []);
+
+  return menuData;
 }

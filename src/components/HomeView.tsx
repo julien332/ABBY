@@ -105,9 +105,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
 
   const ZENCHEF_URL = links.reservationUrl;
   const MAPS_DIR_URL = links.mapsDirectionsUrl;
-  const MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(
-    links.mapsEmbedQuery || '36 Rue Condorcet, 75009 Paris'
-  )}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+  const MAPS_EMBED_URL = links.mapsEmbedQuery
+    ? `https://maps.google.com/maps?q=${encodeURIComponent(
+        links.mapsEmbedQuery
+      )}&t=&z=16&ie=UTF8&iwloc=&output=embed`
+    : '';
 
   const statusInfo = computeGoogleMapsStatus(homeHoursMap);
   const currentDayIndex = getParisDayIndex();
@@ -410,17 +412,19 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
 
               {/* Vue de la carte interactive en mode sombre */}
               <div className="relative flex-1 min-h-[260px] sm:min-h-[300px] lg:min-h-[360px] w-full bg-[#1e1e1e]">
-                <iframe
-                  title={`Plan d'accès interactif ${homeHoursMap.mapHeaderTitle}`}
-                  src={MAPS_EMBED_URL}
-                  className="w-full h-full absolute inset-0 border-0"
-                  style={{
-                    filter: 'invert(90%) hue-rotate(180deg) contrast(1.15) brightness(0.92)',
-                  }}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
+                {MAPS_EMBED_URL && (
+                  <iframe
+                    title={`Plan d'accès interactif ${homeHoursMap.mapHeaderTitle}`}
+                    src={MAPS_EMBED_URL}
+                    className="w-full h-full absolute inset-0 border-0"
+                    style={{
+                      filter: 'invert(90%) hue-rotate(180deg) contrast(1.15) brightness(0.92)',
+                    }}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                )}
 
                 {/* Badge d'adresse flottant sobre */}
                 <div className="absolute bottom-3 left-3 pointer-events-none z-10 px-3 py-1.5 rounded-lg bg-black/85 border border-white/20 backdrop-blur-md shadow-lg">
