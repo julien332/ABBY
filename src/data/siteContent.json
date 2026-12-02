@@ -1,0 +1,163 @@
+{
+  "links": {
+    "reservationUrl": "https://bookings.zenchef.com/results?rid=rpid_C4AB4KEE",
+    "instagramUrl": "https://www.instagram.com/abbypastaparis/",
+    "mapsDirectionsUrl": "https://www.google.com/maps/dir/?api=1&destination=ABBY+36+Rue+Condorcet+75009+Paris",
+    "mapsEmbedQuery": "36 Rue Condorcet, 75009 Paris"
+  },
+  "navbar": {
+    "aboutLabel": "ABOUT",
+    "menuLabel": "MENU",
+    "bookLabel": "BOOK A TABLE",
+    "contactLabel": "CONTACT",
+    "mobileBookLabel": "RÉSERVER",
+    "mobileInstagramHandle": "@abbypastaparis",
+    "mobileAddress": "36 RUE CONDORCET, 75009 PARIS"
+  },
+  "homeHero": {
+    "headlineLine1": "Pâtes fraîches pétries et façonnées sur place chaque matin.",
+    "headlineLine2": "Produits d'exception, sauces explosives et recettes de saison.",
+    "headlineLine3": "Les meilleures pâtes de Paris.",
+    "ctaLabel": "Réserver une table",
+    "addressLine": "36 RUE CONDORCET, 75009 PARIS",
+    "scrollIndicatorLabel": "Horaires & Plan"
+  },
+  "homeHoursMap": {
+    "sectionTitle": "HORAIRES & ACCÈS",
+    "sectionSubtitle": "36 Rue Condorcet, 75009 Paris · Façonné chaque matin sous vos yeux",
+    "hoursCardTitle": "Horaires d'ouverture",
+    "todayLabel": "(Aujourd'hui)",
+    "closedLabel": "Fermé",
+    "openStatusPrefix": "Ouvert",
+    "closedStatusPrefix": "Fermé",
+    "addressTitle": "36 Rue Condorcet, 75009 Paris",
+    "metroInfo": "Métro Anvers (Ligne 2) · Cadet & Poissonnière (Ligne 7)",
+    "reserveButtonLabel": "Réserver",
+    "contactButtonLabel": "Contact",
+    "mapHeaderTitle": "ABBY · Paris 9e",
+    "directionsButtonLabel": "Itinéraire Google",
+    "mapBadgeTitle": "36 RUE CONDORCET, 75009 PARIS",
+    "mapBadgeSubtitle": "Pâtes fraîches chaque matin",
+    "footerText": "ABBY PARIS · 36 RUE CONDORCET 75009 PARIS · RESTAURANT DE PÂTES FRAÎCHES",
+    "backToTopLabel": "Retour en haut",
+    "schedule": [
+      {
+        "day": "Lundi",
+        "dayIndex": 1,
+        "closed": true,
+        "slot1Open": "",
+        "slot1Close": "",
+        "slot2Open": "",
+        "slot2Close": ""
+      },
+      {
+        "day": "Mardi",
+        "dayIndex": 2,
+        "closed": false,
+        "slot1Open": "12:00",
+        "slot1Close": "14:15",
+        "slot2Open": "19:00",
+        "slot2Close": "22:15"
+      },
+      {
+        "day": "Mercredi",
+        "dayIndex": 3,
+        "closed": false,
+        "slot1Open": "12:00",
+        "slot1Close": "14:15",
+        "slot2Open": "19:00",
+        "slot2Close": "22:15"
+      },
+      {
+        "day": "Jeudi",
+        "dayIndex": 4,
+        "closed": false,
+        "slot1Open": "12:00",
+        "slot1Close": "14:15",
+        "slot2Open": "19:00",
+        "slot2Close": "22:15"
+      },
+      {
+        "day": "Vendredi",
+        "dayIndex": 5,
+        "closed": false,
+        "slot1Open": "12:00",
+        "slot1Close": "14:15",
+        "slot2Open": "19:00",
+        "slot2Close": "22:30"
+      },
+      {
+        "day": "Samedi",
+        "dayIndex": 6,
+        "closed": false,
+        "slot1Open": "12:00",
+        "slot1Close": "14:30",
+        "slot2Open": "",
+        "slot2Close": ""
+      },
+      {
+        "day": "Dimanche",
+        "dayIndex": 0,
+        "closed": false,
+        "slot1Open": "12:00",
+        "slot1Close": "14:30",
+        "slot2Open": "19:00",
+        "slot2Close": "22:30"
+      }
+    ]
+  },
+  "about": {
+    "sections": [
+      {
+        "id": "temple",
+        "title": "Le temple de la pasta fresca",
+        "body": "Après BOBBY, notre trattoria de quartier du 18ème et VAFAMOC, notre échoppe de pizza frite du 10ème, on pose nos valises dans le 9ème pour vous faire découvrir notre amour ultime de la pasta fresca."
+      },
+      {
+        "id": "artisanat",
+        "title": "La main à la pâte",
+        "body": "La recette ne change pas: tout est fait sur place, à commencer évidemment par les pâtes fraîches, concoctées dans notre labo ou devant la baie vitrée du resto. Notre équipe d’experts, italiens ou non partagent notre adoration de ce produit intemporel."
+      },
+      {
+        "id": "ingredients",
+        "title": "Best possible products",
+        "body": "Tout ce qui finit sur notre menu est soigneusement sélectionné et imaginé par nos chefs: top produits d’Italie, trouvailles locales, recettes classiques ou plus originales… on ne se donne pas de règles à part que ça doit être giga bon."
+      },
+      {
+        "id": "convertis",
+        "title": "Notre nouvelle maison",
+        "body": "Un grand lieu chaleureux dans le coeur du 9ème arrondissement de Paris pour vous accueillir pour un déjeuner réconfortant ou une célébration nocturne à la lueur des bougies, ABBY vous ouvre ses portes."
+      }
+    ],
+    "closingTagline": "VENEZ AFFAMÉ. REPARTEZ CONVERTI.",
+    "footerText": "ABBY PARIS — 36 RUE CONDORCET, 75009"
+  },
+  "menuChrome": {
+    "tabLabels": {
+      "midi": "midi",
+      "soir": "soir",
+      "boissons": "boissons",
+      "vins": "vins"
+    },
+    "footerText": "36 RUE CONDORCET, 75009 PARIS · IN PASTA WE TRUST"
+  },
+  "contactModal": {
+    "title": "CONFESSIONS & REQUÊTES",
+    "subtitle": "Une question, une privatisation, une déclaration d'amour à notre carbonara ? Laissez-nous un message.",
+    "nameLabel": "Nom / Prénom",
+    "namePlaceholder": "Luigi Rossi",
+    "emailLabel": "Adresse e-mail",
+    "emailPlaceholder": "luigi@exemple.com",
+    "phoneLabel": "Numéro de téléphone",
+    "phonePlaceholder": "06 12 34 56 78",
+    "messageLabel": "Votre message",
+    "messagePlaceholder": "Écrivez votre message ici...",
+    "submitButtonLabel": "Envoyer le message",
+    "submittingLabel": "Envoi en cours...",
+    "errorMessage": "Une erreur est survenue. Veuillez réessayer.",
+    "successTitle": "MESSAGE ENVOYÉ",
+    "successLine1": "Vos prières ont bien été transmises au temple.",
+    "successLine2": "Nous vous répondrons très vite.",
+    "successCloseButtonLabel": "Retour au sanctuaire"
+  }
+}

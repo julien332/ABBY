@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import defaultSiteContentJson from './siteContent.json';
 
 export interface DaySchedule {
   day: string;
@@ -109,268 +110,191 @@ export interface SiteContent {
   contactModal: ContactModalContent;
 }
 
-export const DEFAULT_SITE_CONTENT: SiteContent = {
-  links: {
-    reservationUrl: 'https://module.zenchef.com/fr/restaurant/abby-paris',
-    instagramUrl: 'https://www.instagram.com/abbypastaparis/',
-    mapsDirectionsUrl:
-      'https://www.google.com/maps/dir/?api=1&destination=ABBY+36+Rue+Condorcet+75009+Paris',
-    mapsEmbedQuery: '36 Rue Condorcet, 75009 Paris',
-  },
-  navbar: {
-    aboutLabel: 'ABOUT',
-    menuLabel: 'MENU',
-    bookLabel: 'BOOK A TABLE',
-    contactLabel: 'CONTACT',
-    mobileBookLabel: 'RÉSERVER',
-    mobileInstagramHandle: '@abbypastaparis',
-    mobileAddress: '36 RUE CONDORCET, 75009 PARIS',
-  },
-  homeHero: {
-    headlineLine1: 'Pâtes fraîches pétries et façonnées sur place chaque matin.',
-    headlineLine2: "Produits d'exception, sauces explosives et recettes de saison.",
-    headlineLine3: 'Les meilleures pâtes de Paris.',
-    ctaLabel: 'Réserver une table',
-    addressLine: '36 RUE CONDORCET, 75009 PARIS',
-    scrollIndicatorLabel: 'Horaires & Plan',
-  },
-  homeHoursMap: {
-    sectionTitle: 'HORAIRES & ACCÈS',
-    sectionSubtitle: '36 Rue Condorcet, 75009 Paris · Façonné chaque matin sous vos yeux',
-    hoursCardTitle: "Horaires d'ouverture",
-    todayLabel: "(Aujourd'hui)",
-    closedLabel: 'Fermé',
-    openStatusPrefix: 'Ouvert',
-    closedStatusPrefix: 'Fermé',
-    addressTitle: '36 Rue Condorcet, 75009 Paris',
-    metroInfo: 'Métro Anvers (Ligne 2) · Cadet & Poissonnière (Ligne 7)',
-    reserveButtonLabel: 'Réserver',
-    contactButtonLabel: 'Contact',
-    mapHeaderTitle: 'ABBY · Paris 9e',
-    directionsButtonLabel: 'Itinéraire Google',
-    mapBadgeTitle: '36 RUE CONDORCET, 75009 PARIS',
-    mapBadgeSubtitle: 'Pâtes fraîches chaque matin',
-    footerText: 'ABBY PARIS · 36 RUE CONDORCET 75009 PARIS · RESTAURANT DE PÂTES FRAÎCHES',
-    backToTopLabel: 'Retour en haut',
-    schedule: [
-      {
-        day: 'Lundi',
-        dayIndex: 1,
-        closed: true,
-        slot1Open: '12:00',
-        slot1Close: '14:30',
-        slot2Open: '19:30',
-        slot2Close: '23:00',
-      },
-      {
-        day: 'Mardi',
-        dayIndex: 2,
-        closed: false,
-        slot1Open: '12:00',
-        slot1Close: '14:30',
-        slot2Open: '19:30',
-        slot2Close: '23:00',
-      },
-      {
-        day: 'Mercredi',
-        dayIndex: 3,
-        closed: false,
-        slot1Open: '12:00',
-        slot1Close: '14:30',
-        slot2Open: '19:30',
-        slot2Close: '23:00',
-      },
-      {
-        day: 'Jeudi',
-        dayIndex: 4,
-        closed: false,
-        slot1Open: '12:00',
-        slot1Close: '14:30',
-        slot2Open: '19:30',
-        slot2Close: '23:00',
-      },
-      {
-        day: 'Vendredi',
-        dayIndex: 5,
-        closed: false,
-        slot1Open: '12:00',
-        slot1Close: '14:30',
-        slot2Open: '19:30',
-        slot2Close: '23:00',
-      },
-      {
-        day: 'Samedi',
-        dayIndex: 6,
-        closed: false,
-        slot1Open: '12:00',
-        slot1Close: '14:30',
-        slot2Open: '19:30',
-        slot2Close: '23:00',
-      },
-      {
-        day: 'Dimanche',
-        dayIndex: 0,
-        closed: false,
-        slot1Open: '12:00',
-        slot1Close: '14:30',
-        slot2Open: '19:30',
-        slot2Close: '23:00',
-      },
-    ],
-  },
-  about: {
-    sections: [
-      {
-        id: 'temple',
-        title: 'LE TEMPLE DES PÂTES FRAÎCHES',
-        body: 'Fondé par Geoffroy et Jacques, ABBY est né d’un rituel immuable : et si on poussait l’amour de la pâte fraîche jusqu’à la dévotion ? Loin du cérémonial guindé, nous célébrons une cuisine vibrante, solaire et décomplexée, où chaque assiette est pensée comme un petit acte de foi gustative.',
-      },
-      {
-        id: 'artisanat',
-        title: "L'ARTISANAT DU GESTE",
-        body: "Nos pâtes sont façonnées à la main chaque matin sous vos yeux dans notre cuisine ouverte. Semoule de blé dur sélectionnée, tréfilage au bronze pour une texture rugueuse qui s'imprègne amoureusement des sauces, et œufs frais bio cassés un à un au comptoir.",
-      },
-      {
-        id: 'ingredients',
-        title: 'LES INGRÉDIENTS SACRÉS',
-        body: "Ici, le parmesan Reggiano affiné est sacré et nos sauces mijotent des heures avec patience. Nos matières premières proviennent de terroirs d'exception, sans artifice : la pureté du produit brut et la générosité des grandes tablées de partage.",
-      },
-      {
-        id: 'convertis',
-        title: 'POUR TOUS LES CONVERTIS',
-        body: 'Un sanctuaire chaleureux et accessible au 36 Rue Condorcet, dans le 9e arrondissement de Paris. Que ce soit pour un déjeuner réconfortant ou une célébration nocturne à la lueur des bougies, notre temple vous ouvre ses portes.',
-      },
-    ],
-    closingTagline: 'VENEZ AFFAMÉ. REPARTEZ CONVERTI.',
-    footerText: 'ABBY PARIS — 36 RUE CONDORCET, 75009',
-  },
-  menuChrome: {
-    tabLabels: {
-      midi: 'midi',
-      soir: 'soir',
-      boissons: 'boissons',
-      vins: 'vins',
-    },
-    footerText: '36 RUE CONDORCET, 75009 PARIS · IN PASTA WE TRUST',
-  },
-  contactModal: {
-    title: 'CONFESSIONS & REQUÊTES',
-    subtitle:
-      "Une question, une privatisation, une déclaration d'amour à notre carbonara ? Laissez-nous un message.",
-    nameLabel: 'Nom / Prénom',
-    namePlaceholder: 'Luigi Rossi',
-    emailLabel: 'Adresse e-mail',
-    emailPlaceholder: 'luigi@exemple.com',
-    phoneLabel: 'Numéro de téléphone',
-    phonePlaceholder: '06 12 34 56 78',
-    messageLabel: 'Votre message',
-    messagePlaceholder: 'Écrivez votre message ici...',
-    submitButtonLabel: 'Envoyer le message',
-    submittingLabel: 'Envoi en cours...',
-    errorMessage: 'Une erreur est survenue. Veuillez réessayer.',
-    successTitle: 'MESSAGE ENVOYÉ',
-    successLine1: 'Vos prières ont bien été transmises au temple.',
-    successLine2: 'Nous vous répondrons très vite.',
-    successCloseButtonLabel: 'Retour au sanctuaire',
-  },
-};
+export const DEFAULT_SITE_CONTENT: SiteContent = defaultSiteContentJson as SiteContent;
 
-export const SITE_CONTENT_STORAGE_KEY = 'abby_site_content_data_v1';
+export const SITE_CONTENT_STORAGE_KEY = 'abby_site_content_data_v2';
 export const SITE_CONTENT_UPDATED_EVENT = 'abby-site-content-updated';
 
-function cloneDefault(): SiteContent {
+function cloneDefaultSiteContent(): SiteContent {
   return JSON.parse(JSON.stringify(DEFAULT_SITE_CONTENT)) as SiteContent;
 }
 
+function asString(val: unknown, fallback = ''): string {
+  return typeof val === 'string' ? val : fallback;
+}
+
 /**
- * Fusionne proprement les données sauvegardées avec le schéma par défaut
- * pour garantir qu'aucune clé manquante ne puisse casser une vue.
+ * Fusionne et assainit les champs autorisés en s'appuyant sur siteContent.json comme référence.
  */
 export function mergeSiteContent(partial: unknown): SiteContent {
-  const base = cloneDefault();
+  const base = cloneDefaultSiteContent();
   if (!partial || typeof partial !== 'object') return base;
   const p = partial as Partial<SiteContent>;
 
   if (p.links && typeof p.links === 'object') {
-    base.links = { ...base.links, ...p.links };
+    base.links = {
+      reservationUrl: asString(p.links.reservationUrl, base.links.reservationUrl),
+      instagramUrl: asString(p.links.instagramUrl, base.links.instagramUrl),
+      mapsDirectionsUrl: asString(p.links.mapsDirectionsUrl, base.links.mapsDirectionsUrl),
+      mapsEmbedQuery: asString(p.links.mapsEmbedQuery, base.links.mapsEmbedQuery),
+    };
   }
+
   if (p.navbar && typeof p.navbar === 'object') {
-    base.navbar = { ...base.navbar, ...p.navbar };
+    base.navbar = {
+      aboutLabel: asString(p.navbar.aboutLabel, base.navbar.aboutLabel),
+      menuLabel: asString(p.navbar.menuLabel, base.navbar.menuLabel),
+      bookLabel: asString(p.navbar.bookLabel, base.navbar.bookLabel),
+      contactLabel: asString(p.navbar.contactLabel, base.navbar.contactLabel),
+      mobileBookLabel: asString(p.navbar.mobileBookLabel, base.navbar.mobileBookLabel),
+      mobileInstagramHandle: asString(p.navbar.mobileInstagramHandle, base.navbar.mobileInstagramHandle),
+      mobileAddress: asString(p.navbar.mobileAddress, base.navbar.mobileAddress),
+    };
   }
+
   if (p.homeHero && typeof p.homeHero === 'object') {
-    base.homeHero = { ...base.homeHero, ...p.homeHero };
+    base.homeHero = {
+      headlineLine1: asString(p.homeHero.headlineLine1, base.homeHero.headlineLine1),
+      headlineLine2: asString(p.homeHero.headlineLine2, base.homeHero.headlineLine2),
+      headlineLine3: asString(p.homeHero.headlineLine3, base.homeHero.headlineLine3),
+      ctaLabel: asString(p.homeHero.ctaLabel, base.homeHero.ctaLabel),
+      addressLine: asString(p.homeHero.addressLine, base.homeHero.addressLine),
+      scrollIndicatorLabel: asString(p.homeHero.scrollIndicatorLabel, base.homeHero.scrollIndicatorLabel),
+    };
   }
+
   if (p.homeHoursMap && typeof p.homeHoursMap === 'object') {
-    const incomingHours = p.homeHoursMap;
+    const hm = p.homeHoursMap;
     base.homeHoursMap = {
-      ...base.homeHoursMap,
-      ...incomingHours,
+      sectionTitle: asString(hm.sectionTitle, base.homeHoursMap.sectionTitle),
+      sectionSubtitle: asString(hm.sectionSubtitle, base.homeHoursMap.sectionSubtitle),
+      hoursCardTitle: asString(hm.hoursCardTitle, base.homeHoursMap.hoursCardTitle),
+      todayLabel: asString(hm.todayLabel, base.homeHoursMap.todayLabel),
+      closedLabel: asString(hm.closedLabel, base.homeHoursMap.closedLabel),
+      openStatusPrefix: asString(hm.openStatusPrefix, base.homeHoursMap.openStatusPrefix),
+      closedStatusPrefix: asString(hm.closedStatusPrefix, base.homeHoursMap.closedStatusPrefix),
+      addressTitle: asString(hm.addressTitle, base.homeHoursMap.addressTitle),
+      metroInfo: asString(hm.metroInfo, base.homeHoursMap.metroInfo),
+      reserveButtonLabel: asString(hm.reserveButtonLabel, base.homeHoursMap.reserveButtonLabel),
+      contactButtonLabel: asString(hm.contactButtonLabel, base.homeHoursMap.contactButtonLabel),
+      mapHeaderTitle: asString(hm.mapHeaderTitle, base.homeHoursMap.mapHeaderTitle),
+      directionsButtonLabel: asString(hm.directionsButtonLabel, base.homeHoursMap.directionsButtonLabel),
+      mapBadgeTitle: asString(hm.mapBadgeTitle, base.homeHoursMap.mapBadgeTitle),
+      mapBadgeSubtitle: asString(hm.mapBadgeSubtitle, base.homeHoursMap.mapBadgeSubtitle),
+      footerText: asString(hm.footerText, base.homeHoursMap.footerText),
+      backToTopLabel: asString(hm.backToTopLabel, base.homeHoursMap.backToTopLabel),
       schedule: base.homeHoursMap.schedule.map((defaultDay, idx) => {
-        const candidate = Array.isArray(incomingHours.schedule)
-          ? incomingHours.schedule.find((d) => d && d.dayIndex === defaultDay.dayIndex) ||
-            incomingHours.schedule[idx]
+        const candidate = Array.isArray(hm.schedule)
+          ? hm.schedule.find((d) => d && d.dayIndex === defaultDay.dayIndex) || hm.schedule[idx]
           : undefined;
-        return candidate ? { ...defaultDay, ...candidate, dayIndex: defaultDay.dayIndex } : defaultDay;
+        if (!candidate || typeof candidate !== 'object') return defaultDay;
+        return {
+          day: asString(candidate.day, defaultDay.day),
+          dayIndex: defaultDay.dayIndex,
+          closed: typeof candidate.closed === 'boolean' ? candidate.closed : defaultDay.closed,
+          slot1Open: asString(candidate.slot1Open, defaultDay.slot1Open),
+          slot1Close: asString(candidate.slot1Close, defaultDay.slot1Close),
+          slot2Open: asString(candidate.slot2Open, defaultDay.slot2Open),
+          slot2Close: asString(candidate.slot2Close, defaultDay.slot2Close),
+        };
       }),
     };
   }
+
   if (p.about && typeof p.about === 'object') {
     base.about = {
-      ...base.about,
-      ...p.about,
       sections: base.about.sections.map((defaultSec, idx) => {
         const candidate = Array.isArray(p.about?.sections)
           ? p.about.sections.find((s) => s && s.id === defaultSec.id) || p.about.sections[idx]
           : undefined;
-        return candidate ? { ...defaultSec, ...candidate, id: defaultSec.id } : defaultSec;
+        if (!candidate || typeof candidate !== 'object') return defaultSec;
+        return {
+          id: defaultSec.id,
+          title: asString(candidate.title, defaultSec.title),
+          body: asString(candidate.body, defaultSec.body),
+        };
       }),
+      closingTagline: asString(p.about.closingTagline, base.about.closingTagline),
+      footerText: asString(p.about.footerText, base.about.footerText),
     };
   }
+
   if (p.menuChrome && typeof p.menuChrome === 'object') {
+    const tl = p.menuChrome.tabLabels || ({} as Partial<MenuChromeContent['tabLabels']>);
     base.menuChrome = {
-      ...base.menuChrome,
-      ...p.menuChrome,
       tabLabels: {
-        ...base.menuChrome.tabLabels,
-        ...(p.menuChrome.tabLabels || {}),
+        midi: asString(tl.midi, base.menuChrome.tabLabels.midi),
+        soir: asString(tl.soir, base.menuChrome.tabLabels.soir),
+        boissons: asString(tl.boissons, base.menuChrome.tabLabels.boissons),
+        vins: asString(tl.vins, base.menuChrome.tabLabels.vins),
       },
+      footerText: asString(p.menuChrome.footerText, base.menuChrome.footerText),
     };
   }
+
   if (p.contactModal && typeof p.contactModal === 'object') {
-    base.contactModal = { ...base.contactModal, ...p.contactModal };
+    const cm = p.contactModal;
+    base.contactModal = {
+      title: asString(cm.title, base.contactModal.title),
+      subtitle: asString(cm.subtitle, base.contactModal.subtitle),
+      nameLabel: asString(cm.nameLabel, base.contactModal.nameLabel),
+      namePlaceholder: asString(cm.namePlaceholder, base.contactModal.namePlaceholder),
+      emailLabel: asString(cm.emailLabel, base.contactModal.emailLabel),
+      emailPlaceholder: asString(cm.emailPlaceholder, base.contactModal.emailPlaceholder),
+      phoneLabel: asString(cm.phoneLabel, base.contactModal.phoneLabel),
+      phonePlaceholder: asString(cm.phonePlaceholder, base.contactModal.phonePlaceholder),
+      messageLabel: asString(cm.messageLabel, base.contactModal.messageLabel),
+      messagePlaceholder: asString(cm.messagePlaceholder, base.contactModal.messagePlaceholder),
+      submitButtonLabel: asString(cm.submitButtonLabel, base.contactModal.submitButtonLabel),
+      submittingLabel: asString(cm.submittingLabel, base.contactModal.submittingLabel),
+      errorMessage: asString(cm.errorMessage, base.contactModal.errorMessage),
+      successTitle: asString(cm.successTitle, base.contactModal.successTitle),
+      successLine1: asString(cm.successLine1, base.contactModal.successLine1),
+      successLine2: asString(cm.successLine2, base.contactModal.successLine2),
+      successCloseButtonLabel: asString(
+        cm.successCloseButtonLabel,
+        base.contactModal.successCloseButtonLabel
+      ),
+    };
   }
 
   return base;
 }
 
 export function getSiteContent(): SiteContent {
-  if (typeof window === 'undefined') return cloneDefault();
+  if (typeof window === 'undefined') {
+    return cloneDefaultSiteContent();
+  }
 
   try {
     const raw = localStorage.getItem(SITE_CONTENT_STORAGE_KEY);
-    if (!raw) return cloneDefault();
-    const parsed = JSON.parse(raw);
-    return mergeSiteContent(parsed);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return mergeSiteContent(parsed);
+    }
   } catch (err) {
     console.error('Erreur lecture localStorage siteContent:', err);
-    return cloneDefault();
   }
+
+  return cloneDefaultSiteContent();
 }
 
-export function saveSiteContent(data: SiteContent): void {
-  if (typeof window === 'undefined') return;
+export function saveSiteContent(data: SiteContent): SiteContent {
+  const sanitized = mergeSiteContent(data);
+  if (typeof window === 'undefined') return sanitized;
 
   try {
-    const sanitized = mergeSiteContent(data);
     localStorage.setItem(SITE_CONTENT_STORAGE_KEY, JSON.stringify(sanitized));
     window.dispatchEvent(new CustomEvent(SITE_CONTENT_UPDATED_EVENT, { detail: sanitized }));
   } catch (err) {
     console.error('Erreur sauvegarde localStorage siteContent:', err);
   }
+
+  return sanitized;
 }
 
 export function resetSiteContent(): SiteContent {
-  const fresh = cloneDefault();
+  const fresh = cloneDefaultSiteContent();
   if (typeof window === 'undefined') return fresh;
 
   try {
@@ -409,10 +333,11 @@ export function useSiteContent(): SiteContent {
 }
 
 /**
- * Formate les horaires d'un jour au format Google Maps (ex: "12:00–14:30, 19:30–23:00")
+ * Formate les horaires d'un jour au format Google Maps (ex: "12:00–14:15, 19:00–22:15")
  */
 export function formatDayHours(day: DaySchedule, closedLabel = 'Fermé'): string {
-  if (day.closed) return closedLabel;
+  const label = closedLabel || 'Fermé';
+  if (day.closed) return label;
 
   const slots: string[] = [];
   if (day.slot1Open.trim() && day.slot1Close.trim()) {
@@ -422,7 +347,7 @@ export function formatDayHours(day: DaySchedule, closedLabel = 'Fermé'): string
     slots.push(`${day.slot2Open.trim()}–${day.slot2Close.trim()}`);
   }
 
-  return slots.length > 0 ? slots.join(', ') : closedLabel;
+  return slots.length > 0 ? slots.join(', ') : label;
 }
 
 function parseMinutes(hhmm: string): number | null {
@@ -522,7 +447,7 @@ export function computeGoogleMapsStatus(hoursMap: HomeHoursMapContent): {
 
     return { isOpen: false, text: hoursMap.closedLabel || 'Fermé' };
   } catch {
-    return { isOpen: true, text: `${openPrefix} ⋅ Ferme à 23:00` };
+    return { isOpen: false, text: hoursMap.closedLabel || 'Fermé' };
   }
 }
 

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { FullMenu, getMenuData, MENU_UPDATED_EVENT } from '../data/menuData';
+import React, { useState } from 'react';
+import { useMenuData } from '../data/menuData';
 import { useSiteContent } from '../data/siteContent';
 
 // @ts-ignore
@@ -23,28 +23,8 @@ type TabType = 'midi' | 'soir' | 'boissons' | 'vins';
 export const MenuView: React.FC<MenuViewProps> = () => {
   const [activeTab, setActiveTab] = useState<TabType>('soir');
   const [characterBounce, setCharacterBounce] = useState(false);
-  const [menuData, setMenuData] = useState<FullMenu>(() => getMenuData());
+  const menuData = useMenuData();
   const { menuChrome } = useSiteContent();
-
-  // Écoute de l'événement personnalisé pour synchroniser la carte en direct avec l'admin
-  useEffect(() => {
-    const handleMenuUpdate = (e: Event) => {
-      const customEvent = e as CustomEvent<FullMenu>;
-      if (customEvent && customEvent.detail) {
-        setMenuData(customEvent.detail);
-      } else {
-        setMenuData(getMenuData());
-      }
-    };
-
-    window.addEventListener(MENU_UPDATED_EVENT, handleMenuUpdate);
-    window.addEventListener('storage', handleMenuUpdate);
-
-    return () => {
-      window.removeEventListener(MENU_UPDATED_EVENT, handleMenuUpdate);
-      window.removeEventListener('storage', handleMenuUpdate);
-    };
-  }, []);
 
   // Déclenche une petite réaction / danse des adorateurs au changement d'onglet
   const handleTabChange = (tab: TabType) => {
@@ -154,24 +134,34 @@ export const MenuView: React.FC<MenuViewProps> = () => {
 
             {/* Catégories de plats */}
             {currentSection.categories && currentSection.categories.map((category) => (
-              <section key={category.id || category.title} className="space-y-5 sm:space-y-6">
-                <h3 className="font-sans font-bold text-xs sm:text-[13px] tracking-[0.22em] uppercase text-[#FA6755]">
-                  {category.title}
-                </h3>
+              <section key={category.id || category.title} className="space-y-6 sm:space-y-7">
+                <div className="flex flex-col items-center">
+                  <h3 className="font-sans font-bold text-xs sm:text-[13px] tracking-[0.22em] uppercase text-[#FA6755] pb-2 border-b border-[#FA6755]/25 px-5">
+                    {category.title}
+                  </h3>
+                </div>
                 
                 <div className="space-y-4 sm:space-y-5">
-                  {category.items && category.items.map((item) => (
-                    <div key={item.id || item.name}>
-                      <p className="font-sans font-semibold text-sm sm:text-base tracking-wide text-[#FA6755]">
-                        {item.name} <span className="font-serif text-white">{item.price}</span>
-                      </p>
-                      {item.description && (
-                        <p className="font-serif text-xs sm:text-sm text-[#D9D9D9]/80 mt-0.5">
-                          {item.description}
+                  {category.items && category.items.map((item) => {
+                    const hasPrice = Boolean(item.price && item.price.trim());
+                    return (
+                      <div key={item.id || item.name} className="px-2">
+                        <p className="font-sans font-semibold text-sm sm:text-base tracking-[0.06em] text-[#FA6755]">
+                          <span>{item.name}</span>
+                          {hasPrice && (
+                            <span className="font-serif font-normal text-white ml-2 tabular-nums">
+                              {item.price}
+                            </span>
+                          )}
                         </p>
-                      )}
-                    </div>
-                  ))}
+                        {item.description && (
+                          <p className="font-serif text-xs sm:text-sm text-[#D9D9D9]/80 mt-0.5 leading-relaxed">
+                            {item.description}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             ))}

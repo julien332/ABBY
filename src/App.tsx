@@ -6,6 +6,7 @@ import { MenuView } from './components/MenuView';
 import { ContactModal } from './components/ContactModal';
 import { AdminView } from './components/AdminView';
 import { CustomCursor } from './components/CustomCursor';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -87,7 +88,8 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#2E2E2E] text-[#D9D9D9] flex flex-col font-body selection:bg-[#966EA3] selection:text-white md:cursor-none">
+    <ErrorBoundary>
+      <div className="min-h-screen bg-[#2E2E2E] text-[#D9D9D9] flex flex-col font-body selection:bg-[#966EA3] selection:text-white md:cursor-none">
       {/* CURSEUR PERSONNALISÉ PENNE */}
       <CustomCursor />
 
@@ -125,10 +127,11 @@ export default function App() {
         onClose={() => setContactModalOpen(false)}
       />
 
-      {/* ACCÈS SECRET ADMIN (#admin) */}
-      {isAdminOpen && (
-        <AdminView onClose={handleCloseAdmin} />
-      )}
-    </div>
+        {/* ACCÈS SECRET ADMIN (#admin) */}
+        {isAdminOpen && (
+          <AdminView onClose={handleCloseAdmin} />
+        )}
+      </div>
+    </ErrorBoundary>
   );
 }

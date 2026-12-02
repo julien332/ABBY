@@ -1,0 +1,350 @@
+{
+  "midi": {
+    "title": "LA CARTE DU MIDI",
+    "subtitle": "Du mardi au vendredi midi",
+    "categories": [
+      {
+        "id": "midi-antipasti",
+        "title": "ANTIPASTI",
+        "items": [
+          {
+            "id": "midi-oeuf-mayo-tonnata",
+            "name": "OEUF",
+            "description": "Mayo tonnata, bacon jam",
+            "price": ""
+          },
+          {
+            "id": "midi-stracciatella",
+            "name": "STRACCIATELLA",
+            "description": "Furikake, huile de poireau, noisette toastée",
+            "price": ""
+          },
+          {
+            "id": "midi-romaine-cesar",
+            "name": "ROMAINE",
+            "description": "Sauce César veggie, croûtons, parmesan",
+            "price": ""
+          },
+          {
+            "id": "midi-recco-focaccia",
+            "name": "RECCO-STYLE FOCACCIA",
+            "description": "Stracchino, fleur de sel",
+            "price": ""
+          }
+        ]
+      },
+      {
+        "id": "midi-pasta-fresca",
+        "title": "PASTA FRESCA",
+        "items": [
+          {
+            "id": "midi-anelli-al-forno",
+            "name": "ANELLI AL FORNO",
+            "description": "Crème de courge, gorgonzola, oignons confits, panko crispy",
+            "price": ""
+          },
+          {
+            "id": "midi-gnocchi-sanglier",
+            "name": "GNOCCHI",
+            "description": "Genovese de sanglier",
+            "price": ""
+          },
+          {
+            "id": "midi-spaghettoni-carbonara",
+            "name": "SPAGHETTONI",
+            "description": "Carbonara di pancetta affumicata",
+            "price": ""
+          },
+          {
+            "id": "midi-pici-cacio-e-pepe",
+            "name": "PICI CACIO E PEPE",
+            "description": "",
+            "price": ""
+          },
+          {
+            "id": "midi-lasagna-ragu-rosso",
+            "name": "LASAGNA AL RAGÙ ROSSO",
+            "description": "Crème de parmesan",
+            "price": ""
+          },
+          {
+            "id": "midi-fazzoletti-cepes",
+            "name": "FAZZOLETTI",
+            "description": "Crème infusée aux cèpes, girolles, jaune d’oeuf, croûtons",
+            "price": ""
+          },
+          {
+            "id": "midi-culurgiones",
+            "name": "CULURGIONES PDT-SAFRAN-MENTHE",
+            "description": "Jus de viande, pickles d’oignon rouge",
+            "price": ""
+          },
+          {
+            "id": "midi-tortelli-comte",
+            "name": "TORTELLI COMTÉ-PERSIL",
+            "description": "Bouillon de poulet au shio tare",
+            "price": ""
+          }
+        ]
+      },
+      {
+        "id": "midi-dolci",
+        "title": "DOLCI",
+        "items": [
+          {
+            "id": "midi-tiramisu",
+            "name": "TIRAMISÙ",
+            "description": "",
+            "price": ""
+          },
+          {
+            "id": "midi-arancini-raffaello",
+            "name": "ARANCINI FREDDI RAFFAELLO STYLE",
+            "description": "",
+            "price": ""
+          },
+          {
+            "id": "midi-affogato-caffe",
+            "name": "AFFOGATO CAFFÈ",
+            "description": "Praliné noisette",
+            "price": ""
+          },
+          {
+            "id": "midi-seada-pecorino",
+            "name": "SEADA AL PECORINO FRESCO",
+            "description": "Miel d’acacia, fleur de sel",
+            "price": ""
+          },
+          {
+            "id": "midi-cocktail-dessert",
+            "name": "COCKTAIL DESSERT",
+            "description": "",
+            "price": ""
+          }
+        ]
+      }
+    ]
+  },
+  "soir": {
+    "title": "LA CARTE DU SOIR",
+    "subtitle": "Chaque plat est un petit acte de dévotion",
+    "categories": [
+      {
+        "id": "soir-antipasti",
+        "title": "ANTIPASTI",
+        "items": [
+          {
+            "id": "soir-oeuf-mayo-tonnata",
+            "name": "OEUF",
+            "description": "Mayo tonnata, bacon jam",
+            "price": ""
+          },
+          {
+            "id": "soir-stracciatella",
+            "name": "STRACCIATELLA",
+            "description": "Furikake, huile de poireau, noisette toastée",
+            "price": ""
+          },
+          {
+            "id": "soir-romaine-cesar",
+            "name": "ROMAINE",
+            "description": "Sauce César veggie, croûtons, parmesan",
+            "price": ""
+          },
+          {
+            "id": "soir-recco-focaccia",
+            "name": "RECCO-STYLE FOCACCIA",
+            "description": "Stracchino, fleur de sel",
+            "price": ""
+          }
+        ]
+      },
+      {
+        "id": "soir-pasta-fresca",
+        "title": "PASTA FRESCA",
+        "items": [
+          {
+            "id": "soir-anelli-al-forno",
+            "name": "ANELLI AL FORNO",
+            "description": "Crème de courge, gorgonzola, oignons confits, panko crispy",
+            "price": ""
+          },
+          {
+            "id": "soir-gnocchi-sanglier",
+            "name": "GNOCCHI",
+            "description": "Genovese de sanglier",
+            "price": ""
+          },
+          {
+            "id": "soir-spaghettoni-carbonara",
+            "name": "SPAGHETTONI",
+            "description": "Carbonara di pancetta affumicata",
+            "price": ""
+          },
+          {
+            "id": "soir-pici-cacio-e-pepe",
+            "name": "PICI CACIO E PEPE",
+            "description": "",
+            "price": ""
+          },
+          {
+            "id": "soir-lasagna-ragu-rosso",
+            "name": "LASAGNA AL RAGÙ ROSSO",
+            "description": "Crème de parmesan",
+            "price": ""
+          },
+          {
+            "id": "soir-fazzoletti-cepes",
+            "name": "FAZZOLETTI",
+            "description": "Crème infusée aux cèpes, girolles, jaune d’oeuf, croûtons",
+            "price": ""
+          },
+          {
+            "id": "soir-culurgiones",
+            "name": "CULURGIONES PDT-SAFRAN-MENTHE",
+            "description": "Jus de viande, pickles d’oignon rouge",
+            "price": ""
+          },
+          {
+            "id": "soir-tortelli-comte",
+            "name": "TORTELLI COMTÉ-PERSIL",
+            "description": "Bouillon de poulet au shio tare",
+            "price": ""
+          }
+        ]
+      },
+      {
+        "id": "soir-dolci",
+        "title": "DOLCI",
+        "items": [
+          {
+            "id": "soir-tiramisu",
+            "name": "TIRAMISÙ",
+            "description": "",
+            "price": ""
+          },
+          {
+            "id": "soir-arancini-raffaello",
+            "name": "ARANCINI FREDDI RAFFAELLO STYLE",
+            "description": "",
+            "price": ""
+          },
+          {
+            "id": "soir-affogato-caffe",
+            "name": "AFFOGATO CAFFÈ",
+            "description": "Praliné noisette",
+            "price": ""
+          },
+          {
+            "id": "soir-seada-pecorino",
+            "name": "SEADA AL PECORINO FRESCO",
+            "description": "Miel d’acacia, fleur de sel",
+            "price": ""
+          },
+          {
+            "id": "soir-cocktail-dessert",
+            "name": "COCKTAIL DESSERT",
+            "description": "",
+            "price": ""
+          }
+        ]
+      }
+    ]
+  },
+  "boissons": {
+    "title": "APERITIVO & BOISSONS",
+    "subtitle": "Élixirs de dévotion et rafraîchissements du sanctuaire",
+    "categories": [
+      {
+        "id": "boissons-cocktails",
+        "title": "APERITIVO & COCKTAILS SIGNATURE",
+        "items": [
+          {
+            "id": "boissons-spritz",
+            "name": "ABBY SPRITZ",
+            "description": "Aperol ou Campari, prosecco bio, trait de soda, orange fraîche",
+            "price": "10"
+          },
+          {
+            "id": "boissons-negroni",
+            "name": "NEGRONI RITUEL",
+            "description": "Gin London Dry, Campari bitter, vermouth rouge Carpano",
+            "price": "11"
+          },
+          {
+            "id": "boissons-espresso-martini",
+            "name": "ESPRESSO MARTINI",
+            "description": "Vodka, liqueur de café Kahlúa, shot d'espresso fraîchement extrait",
+            "price": "11"
+          }
+        ]
+      },
+      {
+        "id": "boissons-bieres-softs",
+        "title": "BIÈRES & SOFTS",
+        "items": [
+          {
+            "id": "boissons-peroni",
+            "name": "PERONI NASTRO AZZURRO (PRESSION 33CL)",
+            "description": "",
+            "price": "6"
+          },
+          {
+            "id": "boissons-limonata",
+            "name": "LIMONATA MAISON AU CITRON JAUNE & ROMARIN",
+            "description": "",
+            "price": "5,5"
+          },
+          {
+            "id": "boissons-san-pellegrino",
+            "name": "EAU MINÉRALE SAN PELLEGRINO (75CL)",
+            "description": "",
+            "price": "5"
+          }
+        ]
+      }
+    ]
+  },
+  "vins": {
+    "title": "VINS NATURELS & DE TERROIR",
+    "subtitle": "Sélectionnés auprès de vignerons passionnés",
+    "categories": [
+      {
+        "id": "vins-blancs",
+        "title": "VINS BLANCS",
+        "items": [
+          {
+            "id": "vins-pinot-grigio",
+            "name": "PINOT GRIGIO DELLE VENEZIE DOC",
+            "description": "Frais, floral et minéral · Verre ou Bouteille",
+            "price": "7 / 32"
+          },
+          {
+            "id": "vins-gavi",
+            "name": "GAVI DI GAVI, PIÉMONT",
+            "description": "Cépage Cortese, vif, agrumes mûrs et finale saline",
+            "price": "8 / 38"
+          }
+        ]
+      },
+      {
+        "id": "vins-rouges",
+        "title": "VINS ROUGES",
+        "items": [
+          {
+            "id": "vins-chianti",
+            "name": "CHIANTI CLASSICO DOCG, TOSCANE",
+            "description": "Sangiovese dominant, cerise noire, épices douces",
+            "price": "7,5 / 35"
+          },
+          {
+            "id": "vins-montepulciano",
+            "name": "MONTEPULCIANO D’ABRUZZO",
+            "description": "Rond, gorgé de soleil, tanins soyeux",
+            "price": "6,5 / 29"
+          }
+        ]
+      }
+    ]
+  }
+}
