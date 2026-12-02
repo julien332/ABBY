@@ -57,6 +57,16 @@ function syncDocumentSeo(currentPath: string) {
   }
 }
 
+function shouldAutoOpenZenchefWidget(): boolean {
+  if (typeof window === 'undefined') return false;
+  const isWideViewport = window.matchMedia('(min-width: 768px)').matches;
+  const hasFinePointer = window.matchMedia('(any-pointer: fine)').matches;
+  const isSmartphoneUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent
+  );
+  return isWideViewport && (hasFinePointer || !isSmartphoneUA);
+}
+
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (typeof window !== 'undefined') {
@@ -69,6 +79,7 @@ export default function App() {
     return '/';
   });
 
+  const [autoOpenZenchefWidget] = useState<boolean>(() => shouldAutoOpenZenchefWidget());
   const [contactModalOpen, setContactModalOpen] = useState(false);
 
   // Détection secrète de l'accès administrateur via le hash (#admin)
@@ -201,7 +212,7 @@ export default function App() {
         <div
           className="zc-widget-config"
           data-restaurant="rpid_C4AB4KEE"
-          data-open="2000"
+          {...(autoOpenZenchefWidget ? { 'data-open': '2000' } : {})}
         />
       </div>
     </ErrorBoundary>
