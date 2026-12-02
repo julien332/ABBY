@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400;1,700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -78,4 +77,19 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #966EA3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+  .animate-scroll-line,
+  .animate-pasta-spin,
+  .animate-slow-orbit,
+  .animate-counter-orbit,
+  .animate-gentle-dance,
+  .animate-float-left,
+  .animate-float-right {
+    animation: none !important;
+  }
 }

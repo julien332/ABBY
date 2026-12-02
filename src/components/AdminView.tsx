@@ -41,7 +41,7 @@ interface AdminViewProps {
 const ADMIN_PASSWORD = 'inpastawetrust';
 const ADMIN_AUTH_KEY = 'abby_admin_authenticated';
 
-type TabKey = 'midi' | 'soir' | 'boissons' | 'vins';
+type TabKey = 'midi' | 'soir';
 type AdminMode = 'menu' | 'content';
 
 export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
@@ -143,7 +143,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
       id: `${activeTab}-${Date.now()}`,
       name: 'NOUVEAU PLAT',
       description: 'Description des ingrédients et de la préparation...',
-      price: activeTab === 'midi' || activeTab === 'soir' ? '' : '10',
+      price: '',
     };
 
     setMenu((prev) => {
@@ -243,9 +243,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
     try {
       const parsed = JSON.parse(importJsonText);
       if (adminMode === 'menu') {
-        if (!parsed || !parsed.midi || !parsed.soir || !parsed.boissons || !parsed.vins) {
+        if (!parsed || !parsed.midi || !parsed.soir) {
           setImportError(
-            'Format JSON invalide pour le menu (sections midi, soir, boissons ou vins manquantes).'
+            'Format JSON invalide pour le menu (sections midi ou soir manquantes).'
           );
           return;
         }
@@ -277,7 +277,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
   // ==========================================
   if (!isAuthenticated) {
     return (
-      <div className="fixed inset-0 z-[200] bg-[#1a1a1a] flex items-center justify-center p-4 sm:p-6 text-[#D9D9D9] select-none">
+      <div className="fixed inset-0 z-[200] bg-[#1a1a1a] flex items-center justify-center p-4 sm:p-6 text-[#D9D9D9] select-none cursor-auto">
         <div className="relative w-full max-w-md bg-[#252525] border border-white/10 rounded-2xl p-8 sm:p-10 shadow-2xl text-center">
           <button
             type="button"
@@ -349,7 +349,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
   const currentSection = menu[activeTab];
 
   return (
-    <div className="fixed inset-0 z-[200] bg-[#1e1e1e] text-[#D9D9D9] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[200] bg-[#1e1e1e] text-[#D9D9D9] flex flex-col overflow-hidden cursor-auto">
       {/* 1. BARRE SUPÉRIEURE DE NAVIGATION ET ACTIONS */}
       <header className="shrink-0 bg-[#252525] border-b border-white/10 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 z-20">
         {/* Titre & Sélecteur d'espace de travail */}
@@ -538,7 +538,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onClose }) => {
         <>
           {/* 2. ONGLETS DES SECTIONS DU MENU */}
           <div className="shrink-0 bg-[#202020] border-b border-white/5 px-4 sm:px-8 py-3 flex items-center justify-center gap-2 sm:gap-4 overflow-x-auto">
-            {(['midi', 'soir', 'boissons', 'vins'] as TabKey[]).map((tab) => {
+            {(['midi', 'soir'] as TabKey[]).map((tab) => {
               const isActive = activeTab === tab;
               return (
                 <button

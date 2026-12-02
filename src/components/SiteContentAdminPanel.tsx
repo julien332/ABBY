@@ -930,8 +930,8 @@ export const SiteContentAdminPanel: React.FC<SiteContentAdminPanelProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {(['midi', 'soir', 'boissons', 'vins'] as const).map((tabKey) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {(['midi', 'soir'] as const).map((tabKey) => (
                 <div key={tabKey}>
                   <label className="block text-[11px] font-sans font-semibold tracking-wider uppercase text-white/70 mb-1.5">
                     Onglet {tabKey}

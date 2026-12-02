@@ -18,7 +18,7 @@ interface MenuViewProps {
   onOpenContact?: () => void;
 }
 
-type TabType = 'midi' | 'soir' | 'boissons' | 'vins';
+type TabType = 'midi' | 'soir';
 
 export const MenuView: React.FC<MenuViewProps> = () => {
   const [activeTab, setActiveTab] = useState<TabType>('soir');
@@ -34,13 +34,14 @@ export const MenuView: React.FC<MenuViewProps> = () => {
   };
 
   // Sélectionne les personnages en fonction de l'onglet actif
-  const leftChar = activeTab === 'midi' || activeTab === 'soir' ? char1 : char3;
-  const rightChar = activeTab === 'midi' || activeTab === 'soir' ? char2 : char4;
+  const leftChar = activeTab === 'soir' ? char1 : char3;
+  const rightChar = activeTab === 'soir' ? char2 : char4;
 
   const currentSection = menuData[activeTab];
 
   return (
-    <main className="relative min-h-screen bg-[#2E2E2E] text-[#D9D9D9] flex flex-col justify-between px-4 sm:px-8 md:px-16 pt-28 md:pt-36 pb-16 select-none overflow-x-hidden">
+    <main className="relative min-h-screen bg-[#2E2E2E] text-[#D9D9D9] flex flex-col justify-between px-4 sm:px-8 md:px-16 pt-28 md:pt-36 pb-24 sm:pb-16 select-none overflow-x-hidden">
+      <h1 className="sr-only">Carte et Menu — ABBY Pasta Fresca Paris 9e</h1>
       
       {/* Styles des animations de flottement et de sursaut rituel */}
       <style>{`
@@ -74,7 +75,8 @@ export const MenuView: React.FC<MenuViewProps> = () => {
         <div className={`transition-all duration-300 ${characterBounce ? 'animate-ritual-jump' : 'animate-float-left'}`}>
           <img
             src={leftChar}
-            alt="Adorateur de pâtes gauche"
+            alt=""
+            decoding="async"
             className="w-32 xl:w-40 h-auto object-contain brightness-0 invert opacity-80 drop-shadow-[0_8px_24px_rgba(0,0,0,0.9)]"
           />
         </div>
@@ -85,7 +87,8 @@ export const MenuView: React.FC<MenuViewProps> = () => {
         <div className={`transition-all duration-300 ${characterBounce ? 'animate-ritual-jump' : 'animate-float-right'}`}>
           <img
             src={rightChar}
-            alt="Adorateur de pâtes droit"
+            alt=""
+            decoding="async"
             className="w-32 xl:w-40 h-auto object-contain brightness-0 invert opacity-80 drop-shadow-[0_8px_24px_rgba(0,0,0,0.9)] -scale-x-100"
           />
         </div>
@@ -95,14 +98,15 @@ export const MenuView: React.FC<MenuViewProps> = () => {
       <div className="max-w-2xl w-full mx-auto flex flex-col items-center z-10">
 
         {/* BARRE D'ONGLETS PILULES */}
-        <div className="flex items-center justify-center gap-2.5 sm:gap-4 mb-14 sm:mb-16">
-          {(['midi', 'soir', 'boissons', 'vins'] as TabType[]).map((tab) => {
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mb-12 sm:mb-16">
+          {(['midi', 'soir'] as TabType[]).map((tab) => {
             const isActive = activeTab === tab;
             return (
               <button
                 key={tab}
+                type="button"
                 onClick={() => handleTabChange(tab)}
-                className={`px-5 sm:px-7 py-1.5 sm:py-2 rounded-full font-sans text-xs sm:text-[13px] tracking-[0.14em] uppercase font-bold transition-all duration-200 cursor-pointer ${
+                className={`px-4 sm:px-7 py-1.5 sm:py-2 rounded-full font-sans text-xs sm:text-[13px] tracking-[0.14em] uppercase font-bold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-[#FA6755] text-white shadow-[0_2px_12px_rgba(250,103,85,0.4)]'
                     : 'border border-[#FA6755]/50 text-[#FA6755] hover:border-[#FA6755] hover:bg-[#FA6755]/10'
@@ -177,6 +181,8 @@ export const MenuView: React.FC<MenuViewProps> = () => {
           <img
             src={svgRibambelle}
             alt="Frise rituelle ABBY"
+            decoding="async"
+            loading="lazy"
             className="w-full h-12 sm:h-14 object-cover object-center brightness-0 invert"
           />
         </div>

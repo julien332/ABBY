@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Clock, MapPin, Navigation, Calendar, ArrowUp, ArrowDown, ExternalLink } from 'lucide-react';
+import { Clock, MapPin, Navigation, Calendar, ArrowUp } from 'lucide-react';
 import {
   useSiteContent,
   computeGoogleMapsStatus,
@@ -7,8 +7,6 @@ import {
   getParisDayIndex,
 } from '../data/siteContent';
 
-// @ts-ignore
-import bgVideo from '../assets/abbyshort.mp4';
 // @ts-ignore
 import logoAbbyWhite from '../assets/Logo_Abby_White.svg';
 
@@ -35,6 +33,15 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
     try {
       video.load();
     } catch {}
+
+    // Respecte la préférence système de réduction d'animation
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      video.pause();
+      return;
+    }
 
     const tryPlay = () => {
       video.muted = true;
@@ -89,34 +96,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
     };
   }, []);
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const scriptId = 'zenchef-sdk';
-    const existing = document.getElementById(scriptId);
-    if (existing && existing.parentNode) {
-      existing.parentNode.removeChild(existing);
-    }
-    const el = document.getElementsByTagName('script')[0];
-    const js = document.createElement('script');
-    js.id = scriptId;
-    js.src = 'https://sdk.zenchef.com/v1/sdk.min.js';
-    js.async = true;
-    if (el && el.parentNode) {
-      el.parentNode.insertBefore(js, el);
-    } else {
-      document.body.appendChild(js);
-    }
-  }, []);
-
   const scrollToHoursAndMap = () => {
     const target = document.getElementById('section-hours-map');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const scrollToBooking = () => {
-    const target = document.getElementById('section-booking');
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });
     }
@@ -179,12 +160,11 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
               playsinline
               webkit-playsinline
               x5-playsinline
-              preload="auto"
+              preload="metadata"
               class="w-full h-full object-cover object-center scale-100 sm:scale-102 transition-transform duration-1000 ease-out"
               style="-webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); will-change: transform;"
             >
               <source src="/video-bg.mp4" type="video/mp4" />
-              <source src="${bgVideo}" type="video/mp4" />
             </video>
             <div class="absolute inset-0 bg-black/45 pointer-events-none"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/60 pointer-events-none"></div>
@@ -203,7 +183,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
         {/* ============================================================ */}
         <section
           id="section-hero"
-          className="relative w-full h-[100dvh] min-h-[100dvh] snap-start snap-always flex flex-col justify-between items-center px-4 sm:px-8 py-5 md:py-7 pointer-events-none"
+          className="relative w-full min-h-[100dvh] snap-start snap-always flex flex-col justify-between items-center px-4 sm:px-8 py-5 md:py-7 pointer-events-none"
         >
           {/* Dégagement pour la barre de navigation */}
           <div className="w-full h-16 sm:h-20" aria-hidden="true" />
@@ -271,6 +251,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
               <img
                 src={logoAbbyWhite}
                 alt="Logo ABBY"
+                decoding="async"
+                fetchPriority="high"
                 className="h-14 sm:h-20 md:h-24 lg:h-28 w-auto max-w-[75vw] object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)] opacity-95 hover:opacity-100 transition-opacity"
               />
             </div>
@@ -305,7 +287,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
         {/* ============================================================ */}
         <section
           id="section-hours-map"
-          className="relative z-20 w-full min-h-[100dvh] snap-start snap-always flex flex-col justify-between items-center px-4 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-6 bg-[#161616]/96 backdrop-blur-2xl border-t border-white/10 shadow-[0_-20px_50px_rgba(0,0,0,0.85)] text-white"
+          className="relative z-20 w-full min-h-[100dvh] snap-start snap-always flex flex-col justify-between items-center px-4 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-20 sm:pb-6 bg-[#161616]/96 backdrop-blur-2xl border-t border-white/10 shadow-[0_-20px_50px_rgba(0,0,0,0.85)] text-white"
         >
           {/* Header de la section sans couleur vive */}
           <div className="w-full max-w-6xl mx-auto text-center mb-4 sm:mb-6">
@@ -354,13 +336,13 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                     return (
                       <div
                         key={item.dayIndex}
-                        className={`flex justify-between items-center py-1.5 px-2.5 rounded-lg transition-colors ${
+                        className={`flex justify-between items-center gap-2 py-1.5 px-2.5 rounded-lg transition-colors ${
                           isToday
                             ? 'bg-white/10 font-bold text-white'
                             : 'text-white/70 hover:text-white/90'
                         }`}
                       >
-                        <span className="flex items-center gap-1.5">
+                        <span className="flex items-center gap-1.5 shrink-0">
                           <span>{item.day}</span>
                           {isToday && (
                             <span className="text-[10px] font-normal tracking-wider text-white/50 uppercase">
@@ -368,7 +350,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
                             </span>
                           )}
                         </span>
-                        <span className="font-mono text-xs sm:text-[13px] text-right text-white/90">
+                        <span className="font-mono tabular-nums text-[11px] sm:text-[13px] text-right text-white/90">
                           {formatDayHours(item, homeHoursMap.closedLabel)}
                         </span>
                       </div>
@@ -466,93 +448,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
 
           </div>
 
-          {/* Footer Section 2 & Boutons navigation */}
-          <div className="w-full max-w-6xl mx-auto pt-4 mt-2 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-            <p className="font-sans font-light text-[9px] sm:text-[10px] tracking-[0.25em] uppercase text-white/50">
-              {homeHoursMap.footerText}
-            </p>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={scrollToBooking}
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FA6755]/15 hover:bg-[#FA6755]/30 border border-[#FA6755]/40 text-white font-sans text-[10px] tracking-[0.18em] uppercase transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <ArrowDown className="w-3 h-3 text-[#FA6755]" />
-                <span>Réservation en ligne</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={scrollToHero}
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 hover:text-white font-sans text-[10px] tracking-[0.18em] uppercase transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <ArrowUp className="w-3 h-3 text-white/80" />
-                <span>{homeHoursMap.backToTopLabel}</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================ */}
-        {/* SECTION 3 : RÉSERVATION ZENCHEF INTÉGRÉE (100dvh snap-start) */}
-        {/* ============================================================ */}
-        <section
-          id="section-booking"
-          className="relative z-20 w-full min-h-[100dvh] snap-start snap-always flex flex-col justify-between items-center px-4 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-6 bg-[#161616]/96 backdrop-blur-2xl border-t border-white/10 shadow-[0_-20px_50px_rgba(0,0,0,0.85)] text-white"
-        >
-          {/* En-tête éditorial ABBY */}
-          <div className="w-full max-w-4xl mx-auto text-center mb-6 sm:mb-8">
-            <h2 className="font-sans font-bold text-xl sm:text-2xl md:text-3xl tracking-[0.14em] uppercase text-white drop-shadow-md">
-              {homeHero.ctaLabel || 'Réserver une table'}
-            </h2>
-            <p className="mt-1.5 font-serif text-[#D9D9D9]/75 text-xs sm:text-sm tracking-wide">
-              {homeHero.addressLine} · Réservation en direct via Zenchef
-            </p>
-          </div>
-
-          {/* Conteneur du module Zenchef habillé dans la DA d'ABBY */}
-          <div className="w-full max-w-4xl mx-auto flex-1 flex flex-col justify-center my-auto">
-            <div className="bg-[#202020]/90 border border-white/10 rounded-2xl p-5 sm:p-8 shadow-[0_8px_32px_rgba(0,0,0,0.5)] flex flex-col items-center justify-between gap-6">
-              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
-                <div className="flex items-center gap-2.5">
-                  <Calendar className="w-4 h-4 text-[#FA6755] shrink-0" />
-                  <span className="font-sans font-bold text-xs sm:text-sm tracking-[0.16em] uppercase text-white">
-                    ABBY · PASTA FRESCA PARIS 9E
-                  </span>
-                </div>
-                <span className="font-serif text-xs text-white/60">
-                  Déjeuner &amp; dîner · Confirmation immédiate
-                </span>
-              </div>
-
-              {/* Point d'ancrage officiel du SDK Zenchef */}
-              <div className="w-full min-h-[360px] rounded-xl bg-[#161616]/80 border border-white/5 p-4 sm:p-6 flex flex-col items-center justify-center overflow-hidden">
-                <div
-                  className="zc-widget-config w-full flex justify-center"
-                  data-restaurant="rpid_C4AB4KEE"
-                  data-open="2000"
-                />
-                <div className="mt-4 text-center space-y-3">
-                  <p className="font-serif text-xs sm:text-sm text-[#D9D9D9]/70 max-w-md mx-auto">
-                    Choisissez votre créneau ci-dessus ou ouvrez directement la page de réservation officielle.
-                  </p>
-                  <a
-                    href={ZENCHEF_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#FA6755] hover:bg-[#e14e3b] text-white font-sans font-bold text-xs tracking-[0.16em] uppercase transition-all duration-200 shadow-[0_4px_18px_rgba(250,103,85,0.35)] cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <span>Ouvrir la réservation Zenchef</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Section 3 & Bouton Remonter */}
-          <div className="w-full max-w-6xl mx-auto pt-4 mt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          {/* Footer Section 2 & Bouton Remonter */}
+          <div className="w-full max-w-6xl mx-auto pt-4 mt-2 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left sm:pr-52">
             <p className="font-sans font-light text-[9px] sm:text-[10px] tracking-[0.25em] uppercase text-white/50">
               {homeHoursMap.footerText}
             </p>
@@ -560,7 +457,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onOpenContact }) => {
             <button
               type="button"
               onClick={scrollToHero}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 hover:text-white font-sans text-[10px] tracking-[0.18em] uppercase transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 hover:text-white font-sans text-[10px] tracking-[0.18em] uppercase transition-all duration-200 cursor-pointer"
             >
               <ArrowUp className="w-3 h-3 text-white/80" />
               <span>{homeHoursMap.backToTopLabel}</span>

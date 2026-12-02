@@ -24,8 +24,6 @@ export interface MenuSection {
 export interface FullMenu {
   midi: MenuSection;
   soir: MenuSection;
-  boissons: MenuSection;
-  vins: MenuSection;
 }
 
 export const DEFAULT_MENU_DATA: FullMenu = defaultMenuJson as FullMenu;
@@ -88,8 +86,6 @@ export function sanitizeMenuData(partial: unknown): FullMenu {
   return {
     midi: sanitizeMenuSection(p.midi),
     soir: sanitizeMenuSection(p.soir),
-    boissons: sanitizeMenuSection(p.boissons),
-    vins: sanitizeMenuSection(p.vins),
   };
 }
 
@@ -105,7 +101,7 @@ export function getMenuData(): FullMenu {
     const raw = localStorage.getItem(MENU_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.midi && parsed.soir && parsed.boissons && parsed.vins) {
+      if (parsed && parsed.midi && parsed.soir) {
         return sanitizeMenuData(parsed);
       }
     }

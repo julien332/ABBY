@@ -107,6 +107,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
               <img
                 src={svgChar1}
                 alt="Personnage rituel ABBY"
+                decoding="async"
+                fetchPriority="high"
                 className={`h-10 sm:h-12 md:h-14 w-auto object-contain transition-all duration-300 ${
                   isDancing ? 'animate-pasta-spin' : 'brightness-0 invert drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] group-hover:animate-pasta-spin'
                 }`}
@@ -160,11 +162,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate, onOpenCon
 
       {/* MENU TIROIR MOBILE */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1e1e1e]/95 backdrop-blur-xl md:hidden flex flex-col justify-between p-8 text-white animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-[#1e1e1e]/95 backdrop-blur-xl md:hidden flex flex-col justify-between p-8 pb-24 overflow-y-auto text-white animate-fadeIn">
           <div className="flex justify-between items-center pb-6 border-b border-white/10">
             <img
               src={svgChar1}
               alt="Personnage rituel ABBY"
+              decoding="async"
               className="h-10 w-auto object-contain brightness-0 invert"
             />
             <button

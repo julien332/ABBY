@@ -21,6 +21,9 @@ interface AboutViewProps {
 export const AboutView: React.FC<AboutViewProps> = () => {
   const { about } = useSiteContent();
   const [hasEntered, setHasEntered] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
   const orbitRef = useRef<HTMLDivElement>(null);
   const rafId = useRef<number | null>(null);
   const targetPos = useRef({
@@ -59,6 +62,11 @@ export const AboutView: React.FC<AboutViewProps> = () => {
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
 
+    const onResize = () => {
+      setIsMobileViewport(window.innerWidth < 640);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
     // Déclenchement de l'entrée progressive après 300 ms
     const timer = setTimeout(() => {
       setHasEntered(true);
@@ -70,6 +78,7 @@ export const AboutView: React.FC<AboutViewProps> = () => {
       }
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('resize', onResize);
       clearTimeout(timer);
     };
   }, []);
@@ -83,11 +92,12 @@ export const AboutView: React.FC<AboutViewProps> = () => {
     { src: char5, angle: 288, delay: '-3.2s', enterDelay: '720ms' },
   ];
 
-  // Rayon : démarre hors écran puis se stabilise à 235px (~6 cm) de la penne
-  const currentRadius = hasEntered ? 235 : 1600;
+  // Rayon : démarre hors écran puis se stabilise à 235px sur desktop (145px sur mobile)
+  const currentRadius = hasEntered ? (isMobileViewport ? 145 : 235) : 1600;
 
   return (
-    <main className="relative min-h-screen bg-[#2E2E2E] text-[#D9D9D9] flex flex-col justify-between px-6 sm:px-14 lg:px-24 pt-28 md:pt-36 pb-12 select-none overflow-x-hidden cursor-none">
+    <main className="relative min-h-screen bg-[#2E2E2E] text-[#D9D9D9] flex flex-col justify-between px-6 sm:px-14 lg:px-24 pt-28 md:pt-36 pb-24 sm:pb-12 select-none overflow-x-hidden md:cursor-none">
+      <h1 className="sr-only">À propos d&apos;ABBY — Le temple de la pasta fresca à Paris 9e</h1>
       
       {/* ================= STYLES D'ANIMATION ================= */}
       <style>{`
@@ -129,7 +139,7 @@ export const AboutView: React.FC<AboutViewProps> = () => {
       {/* ================= LA RONDE DES ADORATEURS STRICTEMENT DROITS ================= */}
       <div
         ref={orbitRef}
-        className="fixed top-0 left-0 pointer-events-none z-40 will-change-transform"
+        className="fixed top-0 left-0 pointer-events-none z-0 md:z-40 opacity-30 md:opacity-100 will-change-transform"
         style={{
           transform: `translate3d(${targetPos.current.x}px, ${targetPos.current.y}px, 0) translate(-50%, -50%)`,
           transition: 'transform 0.45s cubic-bezier(0.18, 0.9, 0.25, 1)',
@@ -157,9 +167,9 @@ export const AboutView: React.FC<AboutViewProps> = () => {
                 >
                   <img
                     src={disciple.src}
-                    alt="Adorateur de la pâte"
-                    style={{ width: '130px', height: '130px', minWidth: '130px', minHeight: '130px' }}
-                    className="object-contain brightness-0 invert opacity-95 drop-shadow-[0_6px_22px_rgba(0,0,0,0.95)]"
+                    alt=""
+                    decoding="async"
+                    className="w-20 h-20 sm:w-[130px] sm:h-[130px] object-contain brightness-0 invert opacity-95 drop-shadow-[0_6px_22px_rgba(0,0,0,0.95)]"
                   />
                 </div>
               </div>
@@ -195,6 +205,8 @@ export const AboutView: React.FC<AboutViewProps> = () => {
           <img
             src={svgRibambelle}
             alt="Frise rituelle des pâtes ABBY"
+            decoding="async"
+            loading="lazy"
             className="w-full h-12 sm:h-16 md:h-20 object-cover object-center brightness-0 invert"
           />
         </div>

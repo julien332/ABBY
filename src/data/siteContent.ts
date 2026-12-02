@@ -74,8 +74,6 @@ export interface MenuChromeContent {
   tabLabels: {
     midi: string;
     soir: string;
-    boissons: string;
-    vins: string;
   };
   footerText: string;
 }
@@ -225,8 +223,6 @@ export function mergeSiteContent(partial: unknown): SiteContent {
       tabLabels: {
         midi: asString(tl.midi, base.menuChrome.tabLabels.midi),
         soir: asString(tl.soir, base.menuChrome.tabLabels.soir),
-        boissons: asString(tl.boissons, base.menuChrome.tabLabels.boissons),
-        vins: asString(tl.vins, base.menuChrome.tabLabels.vins),
       },
       footerText: asString(p.menuChrome.footerText, base.menuChrome.footerText),
     };

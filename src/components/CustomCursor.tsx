@@ -1,8 +1,13 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 // @ts-ignore
 import pastaSvg from '../assets/images/PASTA.svg';
 
 export const CustomCursor: React.FC = () => {
+  const [isFinePointer, setIsFinePointer] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  });
+
   const cursorRef = useRef<HTMLDivElement>(null);
   const posRef = useRef<{ x: number; y: number }>({
     x: typeof window !== 'undefined' ? window.innerWidth / 2 : -100,
@@ -11,6 +16,16 @@ export const CustomCursor: React.FC = () => {
   const rafId = useRef<number | null>(null);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const handleChange = () => setIsFinePointer(mq.matches);
+    handleChange();
+    mq.addEventListener?.('change', handleChange);
+    return () => mq.removeEventListener?.('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (!isFinePointer) return;
     const el = cursorRef.current;
     if (!el) return;
 
@@ -39,18 +54,6 @@ export const CustomCursor: React.FC = () => {
       scheduleUpdate(e.clientX, e.clientY);
     };
 
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches && e.touches.length > 0) {
-        scheduleUpdate(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches && e.touches.length > 0) {
-        scheduleUpdate(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    };
-
     const handleMouseLeave = () => {
       if (el) el.style.opacity = '0';
     };
@@ -60,8 +63,6 @@ export const CustomCursor: React.FC = () => {
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
 
@@ -70,17 +71,17 @@ export const CustomCursor: React.FC = () => {
         cancelAnimationFrame(rafId.current);
       }
       window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
-  }, []);
+  }, [isFinePointer]);
+
+  if (!isFinePointer) return null;
 
   return (
     <div
       ref={cursorRef}
-      className="fixed top-0 left-0 pointer-events-none z-[9999] opacity-100 transition-opacity duration-150 will-change-transform"
+      className="fixed top-0 left-0 pointer-events-none z-[9999] opacity-100 transition-opacity duration-150 will-change-transform hidden md:block"
       style={{
         transform: `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0) translate(-50%, -50%)`,
       }}
@@ -95,6 +96,7 @@ export const CustomCursor: React.FC = () => {
       <img
         src={pastaSvg}
         alt=""
+        decoding="async"
         className="w-[70px] h-[70px] md:w-[80px] md:h-[80px] object-contain drop-shadow-[0_0_12px_rgba(232,195,123,0.55)] select-none"
         draggable={false}
       />

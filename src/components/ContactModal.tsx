@@ -21,8 +21,15 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
     if (isOpen) {
       setStatus('idle');
       setFormData({ name: '', email: '', phone: '', message: '' });
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          onClose?.();
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
     }
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   const handleClose = () => {
     if (typeof onClose === 'function') {
@@ -78,7 +85,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
 
       {/* Conteneur de la modale */}
       <div 
-        className="relative w-full max-w-lg bg-[#2E2E2E] border border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col z-10"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contact-modal-title"
+        className="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-[#2E2E2E] border border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.85)] flex flex-col z-10 cursor-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Bouton Fermer */}
@@ -102,7 +112,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen = false, onCl
               <circle cx="22" cy="24" r="1.5" fill="currentColor" opacity="0.75" />
             </svg>
           </div>
-          <h2 className="font-sans font-bold text-lg sm:text-xl tracking-[0.16em] uppercase text-[#FA6755]">
+          <h2 id="contact-modal-title" className="font-sans font-bold text-lg sm:text-xl tracking-[0.16em] uppercase text-[#FA6755]">
             {contactModal.title}
           </h2>
           <p className="mt-3 font-serif text-[#D9D9D9]/80 text-sm sm:text-base">

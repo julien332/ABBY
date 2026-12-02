@@ -135,9 +135,7 @@
   "menuChrome": {
     "tabLabels": {
       "midi": "midi",
-      "soir": "soir",
-      "boissons": "boissons",
-      "vins": "vins"
+      "soir": "soir"
     },
     "footerText": "36 RUE CONDORCET, 75009 PARIS · IN PASTA WE TRUST"
   },
